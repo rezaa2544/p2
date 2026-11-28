@@ -97,6 +97,11 @@ async function main() {
     /* ── مایگریشن ۰۳۰ عیناً ── */
     await adminPool.query(fs.readFileSync(MIG, 'utf8'));
 
+    /* در تولید، مسیرِ مدیریتی با اتصالِ مالک/سوپریوزر کار می‌کند؛ اینجا
+       مینیممِ همان دسترسی به payesh_admin داده می‌شود تا SET ROLE معنا‌دار باشد.
+       (تنظیمِ پایلوت است — مایگریشنِ ۰۳۰ دست‌نخورده.) */
+    await adminPool.query('GRANT SELECT ON ALL TABLES IN SCHEMA public TO payesh_admin');
+
     /* R0: وضعیتِ RLS پس از مایگریشن — مطابقِ دامنهٔ مایگریشن (فقط جداولِ دارایِ school_id) */
     const rls = await adminPool.query(`
       SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity
