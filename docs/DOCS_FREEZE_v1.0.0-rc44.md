@@ -8,7 +8,7 @@
 
 **نسخهٔ قفل:** ۱.۰.۰-rc44 | **تاریخ قفل:** ۲۰۲۶-۰۹-۱۳ | **مالک:** همگراییِ قفل پس از بازپایه روی main — چت ۶ (Arena)
 **وضعیت:** این سند نقطهٔ انجماد رسمی و **جاری** کتابخانهٔ مستندات است و جایگزین
-`DOCS_FREEZE_v1.0.0-rc1.md` تا `rc41` (تاریخی) می‌شود. فهرست زیر **همهٔ ۴۹۴ سند ریشهٔ**
+`DOCS_FREEZE_v1.0.0-rc1.md` تا `rc41` (تاریخی) می‌شود. فهرست زیر **همهٔ ۴۹۵ سند ریشهٔ**
 `docs/*.md` را در لحظهٔ قفل با هش دقیق ثبت می‌کند؛ خود این سند عمداً بیرون فهرست
 است (خودارجاعی ممکن نیست).
 
@@ -69,7 +69,7 @@
   (دست‌نخورده‌بودن با تاریخچهٔ کامیت و مرجِ ثبت‌شده در GitHub قابل اثبات است)؛
 - فهرست هش‌های زیر، اثرِ هر سند را به‌تنهایی قابل راستی‌آزمایی می‌کند؛
 - یکپارچگی کامل کتابخانه در `docs/POST_RESET_INTEGRITY_REPORT.md` ممیزی شده است.
-## ۳) فهرست اسناد ریشه با هش (شمار: ۴۹۴)
+## ۳) فهرست اسناد ریشه با هش (شمار: ۴۹۵)
 
 | سند | اثر (SHA-256) |
 |---|---|
@@ -146,6 +146,7 @@
 | `DATA_SAFETY.md` | `sha256:97b3e3a14fca7a33a946ce680241a97c375a561ddd620688f97119bb5f878ddc` |
 | `DECISION_INTELLIGENCE_COMMAND_AUDIT.md` | `sha256:15a73b5fa092ab0c06fcaf49b545f99f5bcd4f2dbad465d3a0abb1ccf769dcf5` |
 | `DECISION_INTELLIGENCE_COMMAND_MODEL.md` | `sha256:9b175605cc19a518ba68b70dce22a37024bca3035deb1a0a3e077394f9371c71` |
+| `DEEPEYE_P2_PILOT_2026-11-29.md` | `sha256:4146f662d58381e022250758fe7609973a6da5a1df4264f2f8d047ffa4e39b7d` |
 | `DELTA_HARDENING.md` | `sha256:92225686f9c3bf7de2b9d610ab51a1d418baa61d67d609f5f59ba1a0fb3a182e` |
 | `DELTA_HARDENING_PHASE4.md` | `sha256:5f6d49550999e0bb01a11c8763a1b2ad8e5c4be16d3a9f46aade2ada126dbedd` |
 | `DELTA_PHASE4_REPORT.md` | `sha256:e8a78421ff6288e1ef5b417503a8bed15d1ca689548d6170e657e7ebd748edef` |
@@ -205,11 +206,11 @@
 | `DOCS_FREEZE_v1.0.0-rc9.md` | `sha256:854b8da74ff9cb7a746499afe532610ee4adb569736f07a2eb8f5eb133f378ab` |
 | `DOCS_HEALTH_REPORT.md` | `sha256:36bf496d42732300a7872e76e6a3ce64dca6d52ed20eb1d9621fdce63f3d4169` |
 | `DOCS_INDEX.md` | `sha256:e27bdd732e71df85cf3b8102cb30fb7f7f0775c3a1b9b95ece53a91f2ad82aa1` |
-| `DOCS_METRICS.md` | `sha256:7499f93d952a65463cbe76d1a9f55d9084a8cc3b8827f5f58002e51db6325344` |
+| `DOCS_METRICS.md` | `sha256:18281042e683fe608c619fe85fa275e52b23ac0863c9be4bfa3882e3cd79f281` |
 | `DOCUMENTATION_GOVERNANCE.md` | `sha256:01a5156c69ff0572f2b49dc2ce31453fdf59bfe30cec1a17f2d70a1dd4cfd3fd` |
 | `DOCUMENTATION_HANDOVER.md` | `sha256:e57a7e15f1b03c7ba8b5ed756dbc7c74f947086ad5ce45e4f5ecf6914977a2f4` |
 | `DOCUMENTATION_MAINTENANCE.md` | `sha256:dff12b6227b14b69e66d38bbe813d5365688ff8ce482a6fc9bbb2f12f855036e` |
-| `DOCUMENTATION_MAP.md` | `sha256:55f82c57df21d7e4d4de380fc38f4d00d28338896499cd94ef2908d6e8797602` |
+| `DOCUMENTATION_MAP.md` | `sha256:52b8a4cb8c55064efcbb313809d2d3db6085b76d815d9cdade929b306b302a95` |
 | `DRILL_LOG_M15-12_SECURITY_SIM_2026-11-27.md` | `sha256:6e88637751bc17873c27a4b1c1d68658adc10f6a95ce66b54786576ad4c3364f` |
 | `DRILL_LOG_M15-14_OBSERVABILITY_2026-11-26.md` | `sha256:03b7756662f89103327d47a94f09e635a78d80d5db5676401287416dac5f0093` |
 | `DRILL_LOG_R52_RLS_REALPG_PILOT_2026-11-29.md` | `sha256:7e29ded2b82ce1df9725869e6a72d86e006723aac686a92fd04f259ac2a77a82` |
@@ -516,7 +517,7 @@
 | `TEACHER_EVIDENCE_AUDIT.md` | `sha256:02553d84bcc7391af0753432aeadc2d372fc2aa0771478cf868a69309b0dbd13` |
 | `TEACHER_EVIDENCE_MODEL.md` | `sha256:125498ab231ac993c3c6deab55356594b4b1a7d37478f076bc76a51d20943c24` |
 | `TESTING_GUIDE.md` | `sha256:a825d5bfda2d0704f0df539d17926ffac13eb788080083eb5e8f9b8ceeee6e65` |
-| `TEST_CI_PARITY_CONTRACT.md` | `sha256:85f55904e5bea439e13460053a9dd7d7815f70964c10c2177d1457a1eb62cfc1` |
+| `TEST_CI_PARITY_CONTRACT.md` | `sha256:8e24ff41775617c46dc4a3d44aea5052f554fb00cf675d304f52fead13959dad` |
 | `TEST_COVERAGE_M15_01_CHAT2_REPORT.md` | `sha256:12e7abe76359987cfc94b9dc7949b55ad5d2d309bcc7aee66504c31ac887926b` |
 | `TEST_COVERAGE_REPORT.md` | `sha256:1de9a6f161b1772c473a88f1c7ac4f62f10fa73eebd5ca9eec81c6f01016e24a` |
 | `THIRD_PARTY_LICENSES.md` | `sha256:36b3dd455714cd436c486962a28b3b1d9067f145ac4d5b091c93dd93f03e2ed5` |

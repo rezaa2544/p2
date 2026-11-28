@@ -1,0 +1,427 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Deep Eye",
+          "version": "1.4.0",
+          "informationUri": "https://github.com/zakirkun/deep-eye",
+          "rules": [
+            {
+              "id": "security-misconfiguration",
+              "name": "Security Misconfiguration",
+              "shortDescription": {
+                "text": "Security Misconfiguration"
+              },
+              "fullDescription": {
+                "text": "HSTS not enforced"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/security-misconfiguration"
+            },
+            {
+              "id": "information-disclosure",
+              "name": "Information Disclosure",
+              "shortDescription": {
+                "text": "Information Disclosure"
+              },
+              "fullDescription": {
+                "text": "Sensitive information exposed in response"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/information-disclosure"
+            },
+            {
+              "id": "sensitive-data-exposure",
+              "name": "Sensitive Data Exposure",
+              "shortDescription": {
+                "text": "Sensitive Data Exposure"
+              },
+              "fullDescription": {
+                "text": "Sensitive data transmitted without encryption"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/sensitive-data-exposure"
+            },
+            {
+              "id": "api-security---broken-authentication",
+              "name": "API Security - Broken Authentication",
+              "shortDescription": {
+                "text": "API Security - Broken Authentication"
+              },
+              "fullDescription": {
+                "text": "API endpoint does not require authentication"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/api-security---broken-authentication"
+            },
+            {
+              "id": "api-security---invalid-token-accepted",
+              "name": "API Security - Invalid Token Accepted",
+              "shortDescription": {
+                "text": "API Security - Invalid Token Accepted"
+              },
+              "fullDescription": {
+                "text": "API accepts invalid authentication tokens"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/api-security---invalid-token-accepted"
+            },
+            {
+              "id": "api-security---missing-rate-limiting",
+              "name": "API Security - Missing Rate Limiting",
+              "shortDescription": {
+                "text": "API Security - Missing Rate Limiting"
+              },
+              "fullDescription": {
+                "text": "API endpoint lacks rate limiting protection"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/api-security---missing-rate-limiting"
+            },
+            {
+              "id": "api-security---insufficient-logging",
+              "name": "API Security - Insufficient Logging",
+              "shortDescription": {
+                "text": "API Security - Insufficient Logging"
+              },
+              "fullDescription": {
+                "text": "API may lack proper logging and monitoring"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/api-security---insufficient-logging"
+            },
+            {
+              "id": "mass_assignment",
+              "name": "mass_assignment",
+              "shortDescription": {
+                "text": "mass_assignment"
+              },
+              "fullDescription": {
+                "text": "Mass assignment vulnerability detected. Injecting 'is_admin=true' in the query string affected the response, indicating the server binds request parameters directly to internal objects without filtering."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/mass_assignment"
+            },
+            {
+              "id": "directory/file-discovery",
+              "name": "Directory/File Discovery",
+              "shortDescription": {
+                "text": "Directory/File Discovery"
+              },
+              "fullDescription": {
+                "text": "Hidden path discovered: /metrics (status 200)"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/directory/file-discovery"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security-misconfiguration",
+          "level": "note",
+          "message": {
+            "text": "HSTS not enforced. Evidence: Missing header: Strict-Transport-Security"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Add Strict-Transport-Security header to all responses"
+          }
+        },
+        {
+          "ruleId": "security-misconfiguration",
+          "level": "note",
+          "message": {
+            "text": "XSS protection header missing. Evidence: Missing header: X-XSS-Protection"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Add X-XSS-Protection header to all responses"
+          }
+        },
+        {
+          "ruleId": "information-disclosure",
+          "level": "error",
+          "message": {
+            "text": "Sensitive information exposed in response. Evidence: Stack trace/error details exposed"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Remove sensitive data from responses, implement proper error handling"
+          }
+        },
+        {
+          "ruleId": "sensitive-data-exposure",
+          "level": "warning",
+          "message": {
+            "text": "Sensitive data transmitted without encryption. Evidence: Data transmitted over unencrypted connection"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "medium",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Use HTTPS for all sensitive data transmission"
+          }
+        },
+        {
+          "ruleId": "api-security---broken-authentication",
+          "level": "error",
+          "message": {
+            "text": "API endpoint does not require authentication. Evidence: Endpoint accessible without authentication (Status: 200)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Implement proper authentication mechanisms (OAuth2, JWT, API keys)"
+          }
+        },
+        {
+          "ruleId": "api-security---invalid-token-accepted",
+          "level": "error",
+          "message": {
+            "text": "API accepts invalid authentication tokens. Evidence: Invalid token accepted: Bearer invalid_token..."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Implement proper token validation"
+          }
+        },
+        {
+          "ruleId": "api-security---invalid-token-accepted",
+          "level": "error",
+          "message": {
+            "text": "API accepts invalid authentication tokens. Evidence: Invalid token accepted: Bearer eyJhbGciOiJIU..."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Implement proper token validation"
+          }
+        },
+        {
+          "ruleId": "api-security---invalid-token-accepted",
+          "level": "error",
+          "message": {
+            "text": "API accepts invalid authentication tokens. Evidence: Invalid token accepted: Basic YWRtaW46YWRtaW..."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Implement proper token validation"
+          }
+        },
+        {
+          "ruleId": "api-security---missing-rate-limiting",
+          "level": "warning",
+          "message": {
+            "text": "API endpoint lacks rate limiting protection. Evidence: 100 consecutive requests succeeded without rate limiting"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "medium",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Implement rate limiting (e.g., 100 requests per minute)"
+          }
+        },
+        {
+          "ruleId": "api-security---insufficient-logging",
+          "level": "note",
+          "message": {
+            "text": "API may lack proper logging and monitoring. Evidence: Authentication failures may not be properly logged"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Implement comprehensive logging for security events"
+          }
+        },
+        {
+          "ruleId": "mass_assignment",
+          "level": "error",
+          "message": {
+            "text": "Mass assignment vulnerability detected. Injecting 'is_admin=true' in the query string affected the response, indicating the server binds request parameters directly to internal objects without filtering.. Evidence: Injected value 'true' reflected in response"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/api/health",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "is_admin",
+            "payload": "is_admin=true (query string)",
+            "remediation": "Implement allowlists for bindable parameters. Use DTOs (Data Transfer Objects) that only include user-modifiable fields. Never bind request parameters directly to database models. Apply role-based field access control."
+          }
+        },
+        {
+          "ruleId": "directory/file-discovery",
+          "level": "warning",
+          "message": {
+            "text": "Hidden path discovered: /metrics (status 200). Evidence: HTTP 200 (size: 19317 bytes)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/metrics",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "medium",
+            "parameter": "path",
+            "payload": "/metrics",
+            "remediation": "Remove unnecessary files from production. Restrict access to sensitive paths. Configure web server to deny access to dotfiles and backups."
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "endTimeUtc": "2026-11-28T23:49:23Z"
+        }
+      ]
+    }
+  ]
+}

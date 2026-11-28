@@ -1,0 +1,207 @@
+{
+  "target": "http://127.0.0.1:8899/api/public-report",
+  "start_time": "2026-11-28T23:49:24.541435",
+  "config": {
+    "depth": 2,
+    "threads": 5,
+    "recon_enabled": false,
+    "scan_mode": "standard",
+    "browser_enabled": false,
+    "screenshot_enabled": false,
+    "subdomain_scanning": false
+  },
+  "urls_crawled": 1,
+  "discovered_urls": [
+    "http://127.0.0.1:8899/api/public-report"
+  ],
+  "vulnerabilities": [
+    {
+      "type": "Security Misconfiguration",
+      "severity": "low",
+      "url": "http://127.0.0.1:8899/api/public-report",
+      "evidence": "Missing header: Strict-Transport-Security",
+      "description": "HSTS not enforced",
+      "remediation": "Add Strict-Transport-Security header to all responses",
+      "fingerprint": "ed022e08ad6c8817"
+    },
+    {
+      "type": "Security Misconfiguration",
+      "severity": "low",
+      "url": "http://127.0.0.1:8899/api/public-report",
+      "evidence": "Missing header: X-XSS-Protection",
+      "description": "XSS protection header missing",
+      "remediation": "Add X-XSS-Protection header to all responses",
+      "fingerprint": "3c895bef1e06f017"
+    },
+    {
+      "type": "Sensitive Data Exposure",
+      "severity": "medium",
+      "url": "http://127.0.0.1:8899/api/public-report",
+      "evidence": "Data transmitted over unencrypted connection",
+      "description": "Sensitive data transmitted without encryption",
+      "remediation": "Use HTTPS for all sensitive data transmission",
+      "fingerprint": "1fa10940806d335c"
+    },
+    {
+      "type": "API Security - Broken Authentication",
+      "severity": "critical",
+      "url": "http://127.0.0.1:8899/api/public-report",
+      "evidence": "Endpoint accessible without authentication (Status: 200)",
+      "description": "API endpoint does not require authentication",
+      "remediation": "Implement proper authentication mechanisms (OAuth2, JWT, API keys)",
+      "owasp_category": "API1:2023 - Broken Object Level Authorization",
+      "fingerprint": "d83c51d5782deda7"
+    },
+    {
+      "type": "API Security - Invalid Token Accepted",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899/api/public-report",
+      "evidence": "Invalid token accepted: Bearer invalid_token...",
+      "description": "API accepts invalid authentication tokens",
+      "remediation": "Implement proper token validation",
+      "owasp_category": "API1:2023",
+      "fingerprint": "2a530cbc160f60cb"
+    },
+    {
+      "type": "API Security - Invalid Token Accepted",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899/api/public-report",
+      "evidence": "Invalid token accepted: Bearer eyJhbGciOiJIU...",
+      "description": "API accepts invalid authentication tokens",
+      "remediation": "Implement proper token validation",
+      "owasp_category": "API1:2023",
+      "fingerprint": "673db0237268ac81"
+    },
+    {
+      "type": "API Security - Invalid Token Accepted",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899/api/public-report",
+      "evidence": "Invalid token accepted: Basic YWRtaW46YWRtaW...",
+      "description": "API accepts invalid authentication tokens",
+      "remediation": "Implement proper token validation",
+      "owasp_category": "API1:2023",
+      "fingerprint": "de685711bee02d31"
+    },
+    {
+      "type": "API Security - Missing Rate Limiting",
+      "severity": "medium",
+      "url": "http://127.0.0.1:8899/api/public-report",
+      "evidence": "100 consecutive requests succeeded without rate limiting",
+      "description": "API endpoint lacks rate limiting protection",
+      "remediation": "Implement rate limiting (e.g., 100 requests per minute)",
+      "owasp_category": "API4:2023 - Unrestricted Resource Consumption",
+      "fingerprint": "495a71424482915c"
+    },
+    {
+      "type": "API Security - Insufficient Logging",
+      "severity": "low",
+      "url": "http://127.0.0.1:8899/api/public-report",
+      "evidence": "Authentication failures may not be properly logged",
+      "description": "API may lack proper logging and monitoring",
+      "remediation": "Implement comprehensive logging for security events",
+      "owasp_category": "API10:2023 - Unsafe Consumption of APIs",
+      "fingerprint": "483dffe14ee29cd8"
+    },
+    {
+      "type": "mass_assignment",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899/api/public-report",
+      "parameter": "is_admin",
+      "payload": "is_admin=true (query string)",
+      "evidence": "Injected value 'true' reflected in response",
+      "description": "Mass assignment vulnerability detected. Injecting 'is_admin=true' in the query string affected the response, indicating the server binds request parameters directly to internal objects without filtering.",
+      "remediation": "Implement allowlists for bindable parameters. Use DTOs (Data Transfer Objects) that only include user-modifiable fields. Never bind request parameters directly to database models. Apply role-based field access control.",
+      "fingerprint": "fa8a1fe24973a2f4"
+    },
+    {
+      "type": "Directory/File Discovery",
+      "severity": "medium",
+      "url": "http://127.0.0.1:8899/metrics",
+      "parameter": "path",
+      "payload": "/metrics",
+      "evidence": "HTTP 200 (size: 22398 bytes)",
+      "description": "Hidden path discovered: /metrics (status 200)",
+      "remediation": "Remove unnecessary files from production. Restrict access to sensitive paths. Configure web server to deny access to dotfiles and backups.",
+      "fingerprint": "d46cdf8b3c94bbc6"
+    }
+  ],
+  "severity_summary": {
+    "critical": 1,
+    "high": 4,
+    "medium": 3,
+    "low": 3,
+    "info": 0
+  },
+  "pentest_state": {
+    "target": "http://127.0.0.1:8899/api/public-report",
+    "phase": "vulnerability_scanning",
+    "elapsed_time": "0s",
+    "urls_discovered": 0,
+    "urls_tested": 1,
+    "vulnerabilities_found": 17,
+    "vulnerability_breakdown": {
+      "critical": 2,
+      "high": 7,
+      "medium": 4,
+      "low": 4,
+      "info": 0
+    },
+    "attacks_by_type": {
+      "sql_injection": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "xss": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "command_injection": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "mass_assignment": {
+        "total": 1,
+        "success": 1,
+        "failed": 0
+      },
+      "prototype_pollution": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "idor": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "directory_bruteforce": {
+        "total": 1,
+        "success": 1,
+        "failed": 0
+      }
+    },
+    "phases_completed": [
+      {
+        "phase": "PentestPhase.INITIALIZATION",
+        "duration": 0.001346
+      },
+      {
+        "phase": "PentestPhase.CRAWLING",
+        "duration": 0.108208
+      },
+      {
+        "phase": "PentestPhase.VULNERABILITY_SCANNING",
+        "duration": 0.620429
+      },
+      {
+        "phase": "PentestPhase.REPORTING",
+        "duration": 0.007802
+      }
+    ]
+  },
+  "end_time": "2026-11-28T23:49:25.270101",
+  "duration": "0:00:00.728666"
+}

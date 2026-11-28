@@ -1,0 +1,385 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Deep Eye",
+          "version": "1.4.0",
+          "informationUri": "https://github.com/zakirkun/deep-eye",
+          "rules": [
+            {
+              "id": "security-misconfiguration",
+              "name": "Security Misconfiguration",
+              "shortDescription": {
+                "text": "Security Misconfiguration"
+              },
+              "fullDescription": {
+                "text": "HSTS not enforced"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/security-misconfiguration"
+            },
+            {
+              "id": "information-disclosure",
+              "name": "Information Disclosure",
+              "shortDescription": {
+                "text": "Information Disclosure"
+              },
+              "fullDescription": {
+                "text": "Sensitive information exposed in response"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/information-disclosure"
+            },
+            {
+              "id": "sensitive-data-exposure",
+              "name": "Sensitive Data Exposure",
+              "shortDescription": {
+                "text": "Sensitive Data Exposure"
+              },
+              "fullDescription": {
+                "text": "Sensitive data transmitted without encryption"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/sensitive-data-exposure"
+            },
+            {
+              "id": "mass_assignment",
+              "name": "mass_assignment",
+              "shortDescription": {
+                "text": "mass_assignment"
+              },
+              "fullDescription": {
+                "text": "Mass assignment vulnerability detected. Injecting 'role=admin' in the query string affected the response, indicating the server binds request parameters directly to internal objects without filtering."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/mass_assignment"
+            },
+            {
+              "id": "prototype_pollution",
+              "name": "prototype_pollution",
+              "shortDescription": {
+                "text": "prototype_pollution"
+              },
+              "fullDescription": {
+                "text": "Server-side prototype pollution detected. The application processes __proto__ or constructor.prototype properties from JSON input, allowing an attacker to inject properties into Object.prototype. This can lead to denial of service, property injection, or remote code execution."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/prototype_pollution"
+            },
+            {
+              "id": "directory/file-discovery",
+              "name": "Directory/File Discovery",
+              "shortDescription": {
+                "text": "Directory/File Discovery"
+              },
+              "fullDescription": {
+                "text": "Hidden path discovered: /metrics (status 200)"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "helpUri": "https://owasp.org/www-community/attacks/directory/file-discovery"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security-misconfiguration",
+          "level": "note",
+          "message": {
+            "text": "HSTS not enforced. Evidence: Missing header: Strict-Transport-Security"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Add Strict-Transport-Security header to all responses"
+          }
+        },
+        {
+          "ruleId": "security-misconfiguration",
+          "level": "note",
+          "message": {
+            "text": "XSS protection header missing. Evidence: Missing header: X-XSS-Protection"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Add X-XSS-Protection header to all responses"
+          }
+        },
+        {
+          "ruleId": "information-disclosure",
+          "level": "error",
+          "message": {
+            "text": "Sensitive information exposed in response. Evidence: Secret/token in response"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Remove sensitive data from responses, implement proper error handling"
+          }
+        },
+        {
+          "ruleId": "information-disclosure",
+          "level": "error",
+          "message": {
+            "text": "Sensitive information exposed in response. Evidence: Stack trace/error details exposed"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Remove sensitive data from responses, implement proper error handling"
+          }
+        },
+        {
+          "ruleId": "sensitive-data-exposure",
+          "level": "warning",
+          "message": {
+            "text": "Sensitive data transmitted without encryption. Evidence: Data transmitted over unencrypted connection"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "medium",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Use HTTPS for all sensitive data transmission"
+          }
+        },
+        {
+          "ruleId": "sensitive-data-exposure",
+          "level": "error",
+          "message": {
+            "text": "Sensitive data exposed in response. Evidence: Phone numbers exposed - 15 occurrence(s) found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "",
+            "payload": "",
+            "remediation": "Mask or remove sensitive data, implement proper data protection"
+          }
+        },
+        {
+          "ruleId": "mass_assignment",
+          "level": "error",
+          "message": {
+            "text": "Mass assignment vulnerability detected. Injecting 'role=admin' in the query string affected the response, indicating the server binds request parameters directly to internal objects without filtering.. Evidence: Injected value 'admin' reflected in response"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "role",
+            "payload": "role=admin (query string)",
+            "remediation": "Implement allowlists for bindable parameters. Use DTOs (Data Transfer Objects) that only include user-modifiable fields. Never bind request parameters directly to database models. Apply role-based field access control."
+          }
+        },
+        {
+          "ruleId": "mass_assignment",
+          "level": "error",
+          "message": {
+            "text": "Mass assignment vulnerability via JSON body. The server accepted and processed privileged fields that should not be user-controllable, potentially allowing privilege escalation or unauthorized state modification.. Evidence: Injected privileged fields reflected in response: role=admin, is_admin=true. Status: 200"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "role, is_admin",
+            "payload": "{\"role\": \"admin\", \"is_admin\": true}",
+            "remediation": "Use explicit allowlists for accepted JSON fields. Implement separate DTOs for user input that exclude privileged attributes. Apply schema validation to reject unexpected fields in request bodies."
+          }
+        },
+        {
+          "ruleId": "mass_assignment",
+          "level": "error",
+          "message": {
+            "text": "Mass assignment via form data. The field 'role' was accepted by the server, potentially allowing privilege escalation.. Evidence: Privileged field 'role' accepted via form POST. Value or field name reflected in 200 response."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "role",
+            "payload": "role=admin (form data)",
+            "remediation": "Filter incoming form fields against an allowlist. Use strong typing and explicit field mapping. Never auto-bind form data to models."
+          }
+        },
+        {
+          "ruleId": "prototype_pollution",
+          "level": "error",
+          "message": {
+            "text": "Server-side prototype pollution detected. The application processes __proto__ or constructor.prototype properties from JSON input, allowing an attacker to inject properties into Object.prototype. This can lead to denial of service, property injection, or remote code execution.. Evidence: Error indicator: 'prototype'; Error indicator: 'object.prototype'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "JSON body (POST)",
+            "payload": "{\"__proto__\": {\"polluted\": \"true\"}}",
+            "remediation": "Sanitize JSON input by stripping __proto__ and constructor keys before processing. Use Object.create(null) for dictionary objects. Freeze Object.prototype. Use Map instead of plain objects for user-controlled data. Implement schema validation that rejects __proto__ and constructor fields."
+          }
+        },
+        {
+          "ruleId": "prototype_pollution",
+          "level": "error",
+          "message": {
+            "text": "Server-side prototype pollution via PUT request. The application unsafely merges JSON input containing __proto__ or constructor properties.. Evidence: Error indicator: 'prototype'; Error indicator: 'object.prototype'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high",
+            "parameter": "JSON body (PUT)",
+            "payload": "{\"__proto__\": {\"polluted\": \"true\"}}",
+            "remediation": "Strip dangerous keys (__proto__, constructor, prototype) from all incoming JSON before object merging or assignment. Use safe merge libraries that skip prototype properties."
+          }
+        },
+        {
+          "ruleId": "directory/file-discovery",
+          "level": "warning",
+          "message": {
+            "text": "Hidden path discovered: /metrics (status 200). Evidence: HTTP 200 (size: 14770 bytes)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8899/metrics",
+                  "uriBaseId": "TARGETROOT"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "medium",
+            "parameter": "path",
+            "payload": "/metrics",
+            "remediation": "Remove unnecessary files from production. Restrict access to sensitive paths. Configure web server to deny access to dotfiles and backups."
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "endTimeUtc": "2026-11-28T23:46:28Z"
+        }
+      ]
+    }
+  ]
+}

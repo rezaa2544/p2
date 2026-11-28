@@ -1,0 +1,218 @@
+{
+  "target": "http://127.0.0.1:8899",
+  "start_time": "2026-11-28T23:46:26.141137",
+  "config": {
+    "depth": 2,
+    "threads": 5,
+    "recon_enabled": false,
+    "scan_mode": "standard",
+    "browser_enabled": false,
+    "screenshot_enabled": false,
+    "subdomain_scanning": false
+  },
+  "urls_crawled": 1,
+  "discovered_urls": [
+    "http://127.0.0.1:8899"
+  ],
+  "vulnerabilities": [
+    {
+      "type": "Security Misconfiguration",
+      "severity": "low",
+      "url": "http://127.0.0.1:8899",
+      "evidence": "Missing header: Strict-Transport-Security",
+      "description": "HSTS not enforced",
+      "remediation": "Add Strict-Transport-Security header to all responses",
+      "fingerprint": "d2887a6633f64af3"
+    },
+    {
+      "type": "Security Misconfiguration",
+      "severity": "low",
+      "url": "http://127.0.0.1:8899",
+      "evidence": "Missing header: X-XSS-Protection",
+      "description": "XSS protection header missing",
+      "remediation": "Add X-XSS-Protection header to all responses",
+      "fingerprint": "26668649c7c690e5"
+    },
+    {
+      "type": "Information Disclosure",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899",
+      "evidence": "Secret/token in response",
+      "description": "Sensitive information exposed in response",
+      "remediation": "Remove sensitive data from responses, implement proper error handling",
+      "fingerprint": "dcf9c69e8579e27b"
+    },
+    {
+      "type": "Information Disclosure",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899",
+      "evidence": "Stack trace/error details exposed",
+      "description": "Sensitive information exposed in response",
+      "remediation": "Remove sensitive data from responses, implement proper error handling",
+      "fingerprint": "8992510b012a47df"
+    },
+    {
+      "type": "Sensitive Data Exposure",
+      "severity": "medium",
+      "url": "http://127.0.0.1:8899",
+      "evidence": "Data transmitted over unencrypted connection",
+      "description": "Sensitive data transmitted without encryption",
+      "remediation": "Use HTTPS for all sensitive data transmission",
+      "fingerprint": "833f10872ad7a555"
+    },
+    {
+      "type": "Sensitive Data Exposure",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899",
+      "evidence": "Phone numbers exposed - 15 occurrence(s) found",
+      "description": "Sensitive data exposed in response",
+      "remediation": "Mask or remove sensitive data, implement proper data protection",
+      "fingerprint": "47c6db63e64cc623"
+    },
+    {
+      "type": "mass_assignment",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899",
+      "parameter": "role",
+      "payload": "role=admin (query string)",
+      "evidence": "Injected value 'admin' reflected in response",
+      "description": "Mass assignment vulnerability detected. Injecting 'role=admin' in the query string affected the response, indicating the server binds request parameters directly to internal objects without filtering.",
+      "remediation": "Implement allowlists for bindable parameters. Use DTOs (Data Transfer Objects) that only include user-modifiable fields. Never bind request parameters directly to database models. Apply role-based field access control.",
+      "fingerprint": "c7752c8922b6bfdb"
+    },
+    {
+      "type": "mass_assignment",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899",
+      "parameter": "role, is_admin",
+      "payload": "{\"role\": \"admin\", \"is_admin\": true}",
+      "evidence": "Injected privileged fields reflected in response: role=admin, is_admin=true. Status: 200",
+      "description": "Mass assignment vulnerability via JSON body. The server accepted and processed privileged fields that should not be user-controllable, potentially allowing privilege escalation or unauthorized state modification.",
+      "remediation": "Use explicit allowlists for accepted JSON fields. Implement separate DTOs for user input that exclude privileged attributes. Apply schema validation to reject unexpected fields in request bodies.",
+      "fingerprint": "669f27823332691a"
+    },
+    {
+      "type": "mass_assignment",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899",
+      "parameter": "role",
+      "payload": "role=admin (form data)",
+      "evidence": "Privileged field 'role' accepted via form POST. Value or field name reflected in 200 response.",
+      "description": "Mass assignment via form data. The field 'role' was accepted by the server, potentially allowing privilege escalation.",
+      "remediation": "Filter incoming form fields against an allowlist. Use strong typing and explicit field mapping. Never auto-bind form data to models.",
+      "fingerprint": "f73d2b84190971a6"
+    },
+    {
+      "type": "prototype_pollution",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899",
+      "parameter": "JSON body (POST)",
+      "payload": "{\"__proto__\": {\"polluted\": \"true\"}}",
+      "evidence": "Error indicator: 'prototype'; Error indicator: 'object.prototype'",
+      "description": "Server-side prototype pollution detected. The application processes __proto__ or constructor.prototype properties from JSON input, allowing an attacker to inject properties into Object.prototype. This can lead to denial of service, property injection, or remote code execution.",
+      "remediation": "Sanitize JSON input by stripping __proto__ and constructor keys before processing. Use Object.create(null) for dictionary objects. Freeze Object.prototype. Use Map instead of plain objects for user-controlled data. Implement schema validation that rejects __proto__ and constructor fields.",
+      "fingerprint": "89874977fa9d0851"
+    },
+    {
+      "type": "prototype_pollution",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899",
+      "parameter": "JSON body (PUT)",
+      "payload": "{\"__proto__\": {\"polluted\": \"true\"}}",
+      "evidence": "Error indicator: 'prototype'; Error indicator: 'object.prototype'",
+      "description": "Server-side prototype pollution via PUT request. The application unsafely merges JSON input containing __proto__ or constructor properties.",
+      "remediation": "Strip dangerous keys (__proto__, constructor, prototype) from all incoming JSON before object merging or assignment. Use safe merge libraries that skip prototype properties.",
+      "fingerprint": "26d0f05b0902e5e6"
+    },
+    {
+      "type": "Directory/File Discovery",
+      "severity": "medium",
+      "url": "http://127.0.0.1:8899/metrics",
+      "parameter": "path",
+      "payload": "/metrics",
+      "evidence": "HTTP 200 (size: 14770 bytes)",
+      "description": "Hidden path discovered: /metrics (status 200)",
+      "remediation": "Remove unnecessary files from production. Restrict access to sensitive paths. Configure web server to deny access to dotfiles and backups.",
+      "fingerprint": "27165b40dbb8c7d1"
+    }
+  ],
+  "severity_summary": {
+    "critical": 0,
+    "high": 8,
+    "medium": 2,
+    "low": 2,
+    "info": 0
+  },
+  "pentest_state": {
+    "target": "http://127.0.0.1:8899",
+    "phase": "vulnerability_scanning",
+    "elapsed_time": "2s",
+    "urls_discovered": 0,
+    "urls_tested": 1,
+    "vulnerabilities_found": 12,
+    "vulnerability_breakdown": {
+      "critical": 0,
+      "high": 8,
+      "medium": 2,
+      "low": 2,
+      "info": 0
+    },
+    "attacks_by_type": {
+      "sql_injection": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "xss": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "command_injection": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "mass_assignment": {
+        "total": 1,
+        "success": 1,
+        "failed": 0
+      },
+      "prototype_pollution": {
+        "total": 1,
+        "success": 1,
+        "failed": 0
+      },
+      "idor": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "directory_bruteforce": {
+        "total": 1,
+        "success": 1,
+        "failed": 0
+      }
+    },
+    "phases_completed": [
+      {
+        "phase": "PentestPhase.INITIALIZATION",
+        "duration": 0.001433
+      },
+      {
+        "phase": "PentestPhase.CRAWLING",
+        "duration": 0.08679
+      },
+      {
+        "phase": "PentestPhase.VULNERABILITY_SCANNING",
+        "duration": 2.56986
+      },
+      {
+        "phase": "PentestPhase.REPORTING",
+        "duration": 0.007607
+      }
+    ]
+  },
+  "end_time": "2026-11-28T23:46:28.797814",
+  "duration": "0:00:02.656677"
+}

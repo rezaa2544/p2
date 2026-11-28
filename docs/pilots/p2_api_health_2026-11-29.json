@@ -1,0 +1,216 @@
+{
+  "target": "http://127.0.0.1:8899/api/health",
+  "start_time": "2026-11-28T23:49:23.413238",
+  "config": {
+    "depth": 2,
+    "threads": 5,
+    "recon_enabled": false,
+    "scan_mode": "standard",
+    "browser_enabled": false,
+    "screenshot_enabled": false,
+    "subdomain_scanning": false
+  },
+  "urls_crawled": 1,
+  "discovered_urls": [
+    "http://127.0.0.1:8899/api/health"
+  ],
+  "vulnerabilities": [
+    {
+      "type": "Security Misconfiguration",
+      "severity": "low",
+      "url": "http://127.0.0.1:8899/api/health",
+      "evidence": "Missing header: Strict-Transport-Security",
+      "description": "HSTS not enforced",
+      "remediation": "Add Strict-Transport-Security header to all responses",
+      "fingerprint": "87a35d7d6c8228cf"
+    },
+    {
+      "type": "Security Misconfiguration",
+      "severity": "low",
+      "url": "http://127.0.0.1:8899/api/health",
+      "evidence": "Missing header: X-XSS-Protection",
+      "description": "XSS protection header missing",
+      "remediation": "Add X-XSS-Protection header to all responses",
+      "fingerprint": "da5e5467ad0cbe71"
+    },
+    {
+      "type": "Information Disclosure",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899/api/health",
+      "evidence": "Stack trace/error details exposed",
+      "description": "Sensitive information exposed in response",
+      "remediation": "Remove sensitive data from responses, implement proper error handling",
+      "fingerprint": "80111fc1ec03b460"
+    },
+    {
+      "type": "Sensitive Data Exposure",
+      "severity": "medium",
+      "url": "http://127.0.0.1:8899/api/health",
+      "evidence": "Data transmitted over unencrypted connection",
+      "description": "Sensitive data transmitted without encryption",
+      "remediation": "Use HTTPS for all sensitive data transmission",
+      "fingerprint": "79c2c9d79a686153"
+    },
+    {
+      "type": "API Security - Broken Authentication",
+      "severity": "critical",
+      "url": "http://127.0.0.1:8899/api/health",
+      "evidence": "Endpoint accessible without authentication (Status: 200)",
+      "description": "API endpoint does not require authentication",
+      "remediation": "Implement proper authentication mechanisms (OAuth2, JWT, API keys)",
+      "owasp_category": "API1:2023 - Broken Object Level Authorization",
+      "fingerprint": "a47281d8b91e8656"
+    },
+    {
+      "type": "API Security - Invalid Token Accepted",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899/api/health",
+      "evidence": "Invalid token accepted: Bearer invalid_token...",
+      "description": "API accepts invalid authentication tokens",
+      "remediation": "Implement proper token validation",
+      "owasp_category": "API1:2023",
+      "fingerprint": "a52347c2a1ce313e"
+    },
+    {
+      "type": "API Security - Invalid Token Accepted",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899/api/health",
+      "evidence": "Invalid token accepted: Bearer eyJhbGciOiJIU...",
+      "description": "API accepts invalid authentication tokens",
+      "remediation": "Implement proper token validation",
+      "owasp_category": "API1:2023",
+      "fingerprint": "13bdc246b230c4d6"
+    },
+    {
+      "type": "API Security - Invalid Token Accepted",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899/api/health",
+      "evidence": "Invalid token accepted: Basic YWRtaW46YWRtaW...",
+      "description": "API accepts invalid authentication tokens",
+      "remediation": "Implement proper token validation",
+      "owasp_category": "API1:2023",
+      "fingerprint": "60532079ef341745"
+    },
+    {
+      "type": "API Security - Missing Rate Limiting",
+      "severity": "medium",
+      "url": "http://127.0.0.1:8899/api/health",
+      "evidence": "100 consecutive requests succeeded without rate limiting",
+      "description": "API endpoint lacks rate limiting protection",
+      "remediation": "Implement rate limiting (e.g., 100 requests per minute)",
+      "owasp_category": "API4:2023 - Unrestricted Resource Consumption",
+      "fingerprint": "8c5decdb1cb99a26"
+    },
+    {
+      "type": "API Security - Insufficient Logging",
+      "severity": "low",
+      "url": "http://127.0.0.1:8899/api/health",
+      "evidence": "Authentication failures may not be properly logged",
+      "description": "API may lack proper logging and monitoring",
+      "remediation": "Implement comprehensive logging for security events",
+      "owasp_category": "API10:2023 - Unsafe Consumption of APIs",
+      "fingerprint": "67cbbffa8b5aaa36"
+    },
+    {
+      "type": "mass_assignment",
+      "severity": "high",
+      "url": "http://127.0.0.1:8899/api/health",
+      "parameter": "is_admin",
+      "payload": "is_admin=true (query string)",
+      "evidence": "Injected value 'true' reflected in response",
+      "description": "Mass assignment vulnerability detected. Injecting 'is_admin=true' in the query string affected the response, indicating the server binds request parameters directly to internal objects without filtering.",
+      "remediation": "Implement allowlists for bindable parameters. Use DTOs (Data Transfer Objects) that only include user-modifiable fields. Never bind request parameters directly to database models. Apply role-based field access control.",
+      "fingerprint": "4878ae1f559d09dd"
+    },
+    {
+      "type": "Directory/File Discovery",
+      "severity": "medium",
+      "url": "http://127.0.0.1:8899/metrics",
+      "parameter": "path",
+      "payload": "/metrics",
+      "evidence": "HTTP 200 (size: 19317 bytes)",
+      "description": "Hidden path discovered: /metrics (status 200)",
+      "remediation": "Remove unnecessary files from production. Restrict access to sensitive paths. Configure web server to deny access to dotfiles and backups.",
+      "fingerprint": "e9685736630d6d7c"
+    }
+  ],
+  "severity_summary": {
+    "critical": 1,
+    "high": 5,
+    "medium": 3,
+    "low": 3,
+    "info": 0
+  },
+  "pentest_state": {
+    "target": "http://127.0.0.1:8899/api/health",
+    "phase": "vulnerability_scanning",
+    "elapsed_time": "0s",
+    "urls_discovered": 0,
+    "urls_tested": 1,
+    "vulnerabilities_found": 18,
+    "vulnerability_breakdown": {
+      "critical": 2,
+      "high": 8,
+      "medium": 4,
+      "low": 4,
+      "info": 0
+    },
+    "attacks_by_type": {
+      "sql_injection": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "xss": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "command_injection": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "mass_assignment": {
+        "total": 1,
+        "success": 1,
+        "failed": 0
+      },
+      "prototype_pollution": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "idor": {
+        "total": 1,
+        "success": 0,
+        "failed": 1
+      },
+      "directory_bruteforce": {
+        "total": 1,
+        "success": 1,
+        "failed": 0
+      }
+    },
+    "phases_completed": [
+      {
+        "phase": "PentestPhase.INITIALIZATION",
+        "duration": 0.001334
+      },
+      {
+        "phase": "PentestPhase.CRAWLING",
+        "duration": 0.008363
+      },
+      {
+        "phase": "PentestPhase.VULNERABILITY_SCANNING",
+        "duration": 0.559732
+      },
+      {
+        "phase": "PentestPhase.REPORTING",
+        "duration": 0.00837
+      }
+    ]
+  },
+  "end_time": "2026-11-28T23:49:23.981358",
+  "duration": "0:00:00.568120"
+}

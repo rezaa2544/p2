@@ -1,0 +1,967 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Eye Security Assessment Report</title>
+
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+
+    <!-- jQuery and DataTables JS -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .metadata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metadata-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .metadata-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chart-container h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .severity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .severity-card {
+            padding: 20px;
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .severity-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .severity-critical { background-color: #8B0000; }
+        .severity-high { background-color: #FF4500; }
+        .severity-medium { background-color: #FFA500; }
+        .severity-low { background-color: #FFD700; color: #333; }
+        .severity-info { background-color: #87CEEB; color: #333; }
+
+        .severity-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .filter-controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-controls label {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .filter-controls select {
+            padding: 8px 12px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .vulnerability {
+            border-left: 4px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        .vulnerability.critical { border-left-color: #8B0000; }
+        .vulnerability.high { border-left-color: #FF4500; }
+        .vulnerability.medium { border-left-color: #FFA500; }
+        .vulnerability.low { border-left-color: #FFD700; }
+
+        .vulnerability h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .vulnerability-meta {
+            display: flex;
+            gap: 20px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .vulnerability-meta span {
+            background: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .evidence-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+
+        .evidence-box h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .screenshot-container {
+            margin: 15px 0;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .screenshot-container img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .recon-subsection {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+
+        .recon-subsection h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .recon-data {
+            margin-top: 10px;
+        }
+
+        .recon-data p {
+            margin: 8px 0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            margin-top: 30px;
+        }
+
+        .dataTables_wrapper {
+            padding: 20px 0;
+        }
+
+        table.dataTable {
+            width: 100% !important;
+        }
+
+        .severity-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8em;
+        }
+
+        .badge-critical { background-color: #8B0000; }
+        .badge-high { background-color: #FF4500; }
+        .badge-medium { background-color: #FFA500; }
+        .badge-low { background-color: #FFD700; color: #333; }
+        .badge-info { background-color: #87CEEB; color: #333; }
+
+        .expandable-content {
+            display: none;
+            margin-top: 10px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .expand-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .expand-btn:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Deep Eye Security Assessment Report</h1>
+            <p>Generated: 2026-11-28 23:46:28</p>
+        </div>
+
+        <div class="metadata">
+            <div class="metadata-card">
+                <h3>🎯 Target</h3>
+                <p>http://127.0.0.1:8899</p>
+            </div>
+            <div class="metadata-card">
+                <h3>⏱️ Scan Duration</h3>
+                <p>0:00:02.656677</p>
+            </div>
+            <div class="metadata-card">
+                <h3>🔗 URLs Scanned</h3>
+                <p>1</p>
+            </div>
+            <div class="metadata-card">
+                <h3>🐛 Total Vulnerabilities</h3>
+                <p style="font-size: 2em; font-weight: bold; color: #667eea;">12</p>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h3>📊 Severity Distribution</h3>
+                <canvas id="severityChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>📈 Vulnerability Types</h3>
+                <canvas id="typeChart"></canvas>
+            </div>
+        </div>
+
+        <div class="severity-grid">
+            <div class="severity-card severity-critical" onclick="filterBySeverity('critical')">
+                <h3>0</h3>
+                <p>Critical</p>
+            </div>
+            <div class="severity-card severity-high" onclick="filterBySeverity('high')">
+                <h3>8</h3>
+                <p>High</p>
+            </div>
+            <div class="severity-card severity-medium" onclick="filterBySeverity('medium')">
+                <h3>2</h3>
+                <p>Medium</p>
+            </div>
+            <div class="severity-card severity-low" onclick="filterBySeverity('low')">
+                <h3>2</h3>
+                <p>Low</p>
+            </div>
+        </div>
+
+        
+
+        <div class="section">
+            <h2>📋 Executive Summary</h2>
+            <p style="white-space: pre-line;">This security assessment identified 12 potential security issues on the target system.
+
+        Critical vulnerabilities require immediate attention as they pose significant risk to the organization.
+        High and medium severity issues should be addressed in order of priority.
+
+        Risk Distribution:
+        - Critical: 0 issues
+        - High: 8 issues
+        - Medium: 2 issues
+        - Low: 2 issues</p>
+        </div>
+
+        <div class="section">
+            <h2>🐛 Vulnerabilities</h2>
+
+            <div class="filter-controls">
+                <label for="severityFilter">Filter by Severity:</label>
+                <select id="severityFilter">
+                    <option value="">All Severities</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+
+                <label for="typeFilter">Filter by Type:</label>
+                <select id="typeFilter">
+                    <option value="">All Types</option>
+                </select>
+            </div>
+
+            
+                <table id="vulnTable" class="display responsive nowrap" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Severity</th>
+                            <th>URL</th>
+                            <th>Parameter</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr>
+                            <td>Information Disclosure</td>
+                            <td><span class="severity-badge badge-high">high</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>N/A</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-1')">View Details</button>
+                                <div id="vuln-1" class="expandable-content">
+                                    <div class="vulnerability high">
+                                        <h3>Information Disclosure</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> HIGH</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> Sensitive information exposed in response</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Secret/token in response</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Remove sensitive data from responses, implement proper error handling</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>Information Disclosure</td>
+                            <td><span class="severity-badge badge-high">high</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>N/A</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-2')">View Details</button>
+                                <div id="vuln-2" class="expandable-content">
+                                    <div class="vulnerability high">
+                                        <h3>Information Disclosure</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> HIGH</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> Sensitive information exposed in response</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Stack trace/error details exposed</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Remove sensitive data from responses, implement proper error handling</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>Sensitive Data Exposure</td>
+                            <td><span class="severity-badge badge-high">high</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>N/A</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-3')">View Details</button>
+                                <div id="vuln-3" class="expandable-content">
+                                    <div class="vulnerability high">
+                                        <h3>Sensitive Data Exposure</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> HIGH</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> Sensitive data exposed in response</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Phone numbers exposed - 15 occurrence(s) found</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Mask or remove sensitive data, implement proper data protection</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>mass_assignment</td>
+                            <td><span class="severity-badge badge-high">high</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>role</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-4')">View Details</button>
+                                <div id="vuln-4" class="expandable-content">
+                                    <div class="vulnerability high">
+                                        <h3>mass_assignment</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> HIGH</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                            <span><strong>Parameter:</strong> role</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> Mass assignment vulnerability detected. Injecting 'role=admin' in the query string affected the response, indicating the server binds request parameters directly to internal objects without filtering.</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>💉 Payload Used:</h4>
+                                            <pre class="code">role=admin (query string)</pre>
+                                        </div>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Injected value 'admin' reflected in response</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Implement allowlists for bindable parameters. Use DTOs (Data Transfer Objects) that only include user-modifiable fields. Never bind request parameters directly to database models. Apply role-based field access control.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>mass_assignment</td>
+                            <td><span class="severity-badge badge-high">high</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>role, is_admin</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-5')">View Details</button>
+                                <div id="vuln-5" class="expandable-content">
+                                    <div class="vulnerability high">
+                                        <h3>mass_assignment</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> HIGH</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                            <span><strong>Parameter:</strong> role, is_admin</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> Mass assignment vulnerability via JSON body. The server accepted and processed privileged fields that should not be user-controllable, potentially allowing privilege escalation or unauthorized state modification.</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>💉 Payload Used:</h4>
+                                            <pre class="code">{"role": "admin", "is_admin": true}</pre>
+                                        </div>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Injected privileged fields reflected in response: role=admin, is_admin=true. Status: 200</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Use explicit allowlists for accepted JSON fields. Implement separate DTOs for user input that exclude privileged attributes. Apply schema validation to reject unexpected fields in request bodies.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>mass_assignment</td>
+                            <td><span class="severity-badge badge-high">high</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>role</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-6')">View Details</button>
+                                <div id="vuln-6" class="expandable-content">
+                                    <div class="vulnerability high">
+                                        <h3>mass_assignment</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> HIGH</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                            <span><strong>Parameter:</strong> role</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> Mass assignment via form data. The field 'role' was accepted by the server, potentially allowing privilege escalation.</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>💉 Payload Used:</h4>
+                                            <pre class="code">role=admin (form data)</pre>
+                                        </div>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Privileged field 'role' accepted via form POST. Value or field name reflected in 200 response.</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Filter incoming form fields against an allowlist. Use strong typing and explicit field mapping. Never auto-bind form data to models.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>prototype_pollution</td>
+                            <td><span class="severity-badge badge-high">high</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>JSON body (POST)</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-7')">View Details</button>
+                                <div id="vuln-7" class="expandable-content">
+                                    <div class="vulnerability high">
+                                        <h3>prototype_pollution</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> HIGH</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                            <span><strong>Parameter:</strong> JSON body (POST)</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> Server-side prototype pollution detected. The application processes __proto__ or constructor.prototype properties from JSON input, allowing an attacker to inject properties into Object.prototype. This can lead to denial of service, property injection, or remote code execution.</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>💉 Payload Used:</h4>
+                                            <pre class="code">{"__proto__": {"polluted": "true"}}</pre>
+                                        </div>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Error indicator: 'prototype'; Error indicator: 'object.prototype'</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Sanitize JSON input by stripping __proto__ and constructor keys before processing. Use Object.create(null) for dictionary objects. Freeze Object.prototype. Use Map instead of plain objects for user-controlled data. Implement schema validation that rejects __proto__ and constructor fields.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>prototype_pollution</td>
+                            <td><span class="severity-badge badge-high">high</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>JSON body (PUT)</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-8')">View Details</button>
+                                <div id="vuln-8" class="expandable-content">
+                                    <div class="vulnerability high">
+                                        <h3>prototype_pollution</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> HIGH</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                            <span><strong>Parameter:</strong> JSON body (PUT)</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> Server-side prototype pollution via PUT request. The application unsafely merges JSON input containing __proto__ or constructor properties.</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>💉 Payload Used:</h4>
+                                            <pre class="code">{"__proto__": {"polluted": "true"}}</pre>
+                                        </div>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Error indicator: 'prototype'; Error indicator: 'object.prototype'</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Strip dangerous keys (__proto__, constructor, prototype) from all incoming JSON before object merging or assignment. Use safe merge libraries that skip prototype properties.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>Sensitive Data Exposure</td>
+                            <td><span class="severity-badge badge-medium">medium</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>N/A</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-9')">View Details</button>
+                                <div id="vuln-9" class="expandable-content">
+                                    <div class="vulnerability medium">
+                                        <h3>Sensitive Data Exposure</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> MEDIUM</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> Sensitive data transmitted without encryption</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Data transmitted over unencrypted connection</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Use HTTPS for all sensitive data transmission</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>Directory/File Discovery</td>
+                            <td><span class="severity-badge badge-medium">medium</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899/metrics...</td>
+                            <td>path</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-10')">View Details</button>
+                                <div id="vuln-10" class="expandable-content">
+                                    <div class="vulnerability medium">
+                                        <h3>Directory/File Discovery</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> MEDIUM</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899/metrics</span>
+                                            
+                                            <span><strong>Parameter:</strong> path</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> Hidden path discovered: /metrics (status 200)</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>💉 Payload Used:</h4>
+                                            <pre class="code">/metrics</pre>
+                                        </div>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>HTTP 200 (size: 14770 bytes)</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Remove unnecessary files from production. Restrict access to sensitive paths. Configure web server to deny access to dotfiles and backups.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>Security Misconfiguration</td>
+                            <td><span class="severity-badge badge-low">low</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>N/A</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-11')">View Details</button>
+                                <div id="vuln-11" class="expandable-content">
+                                    <div class="vulnerability low">
+                                        <h3>Security Misconfiguration</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> LOW</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> HSTS not enforced</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Missing header: Strict-Transport-Security</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Add Strict-Transport-Security header to all responses</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>Security Misconfiguration</td>
+                            <td><span class="severity-badge badge-low">low</span></td>
+                            <td style="word-break: break-all;">http://127.0.0.1:8899...</td>
+                            <td>N/A</td>
+                            <td>
+                                <button class="expand-btn" onclick="toggleDetails('vuln-12')">View Details</button>
+                                <div id="vuln-12" class="expandable-content">
+                                    <div class="vulnerability low">
+                                        <h3>Security Misconfiguration</h3>
+                                        <div class="vulnerability-meta">
+                                            <span><strong>Severity:</strong> LOW</span>
+                                            <span><strong>URL:</strong> http://127.0.0.1:8899</span>
+                                            
+                                        </div>
+                                        <p><strong>Description:</strong> XSS protection header missing</p>
+                                        
+                                        <div class="evidence-box">
+                                            <h4>🔍 Evidence:</h4>
+                                            <p>Missing header: X-XSS-Protection</p>
+                                        </div>
+                                        
+                                        <p><strong>🛡️ Remediation:</strong> Add X-XSS-Protection header to all responses</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            
+        </div>
+
+        <div class="footer">
+            <p>This report was generated by <strong>Deep Eye v1.3.0</strong> - Advanced AI-Driven Penetration Testing Tool</p>
+            <p>⚠️ This report contains sensitive security information. Handle with care.</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize DataTable
+        $(document).ready(function() {
+            var table = $('#vulnTable').DataTable({
+                responsive: true,
+                pageLength: 25,
+                order: [[1, 'asc']], // Sort by severity
+                buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+            });
+
+            // Populate type filter
+            var types = new Set();
+            
+            types.add('Information Disclosure');
+            
+            types.add('Information Disclosure');
+            
+            types.add('Sensitive Data Exposure');
+            
+            types.add('mass_assignment');
+            
+            types.add('mass_assignment');
+            
+            types.add('mass_assignment');
+            
+            types.add('prototype_pollution');
+            
+            types.add('prototype_pollution');
+            
+            types.add('Sensitive Data Exposure');
+            
+            types.add('Directory/File Discovery');
+            
+            types.add('Security Misconfiguration');
+            
+            types.add('Security Misconfiguration');
+            
+            types.forEach(function(type) {
+                $('#typeFilter').append('<option value="' + type + '">' + type + '</option>');
+            });
+
+            // Filter functionality
+            $('#severityFilter').on('change', function() {
+                table.column(1).search(this.value).draw();
+            });
+
+            $('#typeFilter').on('change', function() {
+                table.column(0).search(this.value).draw();
+            });
+        });
+
+        // Toggle details
+        function toggleDetails(id) {
+            var element = document.getElementById(id);
+            if (element.style.display === 'none' || element.style.display === '') {
+                element.style.display = 'block';
+            } else {
+                element.style.display = 'none';
+            }
+        }
+
+        // Filter by severity (from cards)
+        function filterBySeverity(severity) {
+            $('#severityFilter').val(severity).trigger('change');
+        }
+
+        // Severity Chart
+        var ctxSeverity = document.getElementById('severityChart').getContext('2d');
+        var severityChart = new Chart(ctxSeverity, {
+            type: 'doughnut',
+            data: {
+                labels: ['Critical', 'High', 'Medium', 'Low'],
+                datasets: [{
+                    data: [
+                        0,
+                        8,
+                        2,
+                        2
+                    ],
+                    backgroundColor: ['#8B0000', '#FF4500', '#FFA500', '#FFD700']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Vulnerability Types Chart
+        var vulnTypes = {};
+        
+        var type = 'Information Disclosure';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'Information Disclosure';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'Sensitive Data Exposure';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'mass_assignment';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'mass_assignment';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'mass_assignment';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'prototype_pollution';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'prototype_pollution';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'Sensitive Data Exposure';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'Directory/File Discovery';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'Security Misconfiguration';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+        var type = 'Security Misconfiguration';
+        vulnTypes[type] = (vulnTypes[type] || 0) + 1;
+        
+
+        var ctxType = document.getElementById('typeChart').getContext('2d');
+        var typeChart = new Chart(ctxType, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(vulnTypes),
+                datasets: [{
+                    label: 'Count',
+                    data: Object.values(vulnTypes),
+                    backgroundColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
