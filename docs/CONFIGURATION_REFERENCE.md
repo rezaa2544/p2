@@ -189,6 +189,7 @@
 | `S13_PG_WAIT_MS` · `S13_PG_INTERVAL_MS` | `90000`/`1000` | `tests/server13.js` · `tests/helpers/live-db-readiness.js` | بودجه و گامِ دروازهٔ آمادگیِ PostgreSQL پیش ازِ اسناریوهای production سوئیتِ TLS (کرانه‌دار و fail-closed — `CI-FLAKE-01`؛ صفر = یک تلاش) |
 | `S13_BASE_TIMEOUT_MS` · `S13_CHILD_TIMEOUT_MS` | `300000` | `tests/server13-mutations.js` | مهلتِ اجرایِ خطِ پایه و فرزندِ جهش‌دیده در هارنسِ جهش (قرمزی ⇒ سوئیت قرمز، بدونِ کرشِ بی‌حکم) |
 | `DAST_ENV` · `DAST_PORT` · `DAST_REDIS_URL` | `development`/پیش‌فرض | `tools/dast-live.sh` | هدف تست نفوذ زنده (پی۰ #۶) |
+| `DAST_HOST` | `127.0.0.1` | `tools/dast-live.sh` | هاستِ شنوندهٔ سرورِ هدفِ DAST؛ روی لینوکس (CI) دست‌نخورده، فقط در دریلِ ویندوزی `0.0.0.0` تا کانتینرِ ZAP از طریق `host.docker.internal` به میزبان برسد (`M15-12-SIM`، فاز ابزار) |
 | `OUT_DIR` | `out/dast-live` | `tools/dast-live.sh` | خروجی اسکن دی‌ای‌اس‌تی (گیت‌ایگنورد) |
 | `ZAP_BIN` · `ZAP_IMAGE` | (خالی = جست‌وجوی خودکار) | `tools/dast-live.sh` | مکان یاب زپ |
 | `ARENA_NAME` | (خالی = پیش‌فرض) | `tools/collision-detector.js` | شناسه محیط آرنا در ردیابی تداخلات موازی |
