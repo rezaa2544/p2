@@ -43,10 +43,10 @@ async function main() {
   console.log('  Migration: migrations/030_rls_tenant_isolation.sql (عیناً، بدونِ تغییر)');
 
   /* ── ابزار در دسترس؟ (قبل از هر منبعی — skip بدونِ cleanup) ── */
-  let PostgresContainer;
+  let PostgreSqlContainer;
   try { ({ PostgreSqlContainer } = require('@testcontainers/postgresql')); }
-  catch (_) {
-    sk('S1..S4 (PostgreSQL واقعی)', '@testcontainers/postgresql نصب نیست — npm i --no-save @testcontainers/postgresql؛ NOT-RUN هرگز PASS نیست');
+  catch (e) {
+    sk('S1..S4 (PostgreSQL واقعی)', 'بارگذاریِ @testcontainers/postgresql ناموفق: ' + (e && e.message ? String(e.message).slice(0, 160) : String(e)) + ' — NOT-RUN هرگز PASS نیست');
     return summary(null, null, null);
   }
   try {
