@@ -152,7 +152,7 @@ runner تنها وقتی سبز می‌دهد که **همهٔ** شرایط زی�
   مسیر مجاز اجرا، runner است (که همین env را تنظیم می‌کند). پوشش مسیر PostgreSQL
   دغدغهٔ سوئیت‌های live-PG است، نه این لایه.
 
-## ۷. رجیستری درخت‌های تودرتو — `NESTED_TREE_REGISTER` (۹ درخت)
+## ۷. رجیستری درخت‌های تودرتو — `NESTED_TREE_REGISTER` (10 درخت)
 
 | درخت | وضعیت | شمار فایل `.js` | اجرا توسط |
 |---|---|---|---|
@@ -165,6 +165,7 @@ runner تنها وقتی سبز می‌دهد که **همهٔ** شرایط زی�
 | `tests/fixtures` | support | ۰ | دادهٔ fixture |
 | `tests/helpers` | support | ۷ | helper مشترک (mutant-kit، retention-fake-pg و…) |
 | `tests/performance` | support | ۲۰ | harness بار k6 + بنچ صدک in-process reval (دستی، طبق طراحی) |
+| `tests/pilots` | support | ۱ | دریل‌های اکتشافی (rls-realpg-pilot.js) — اجرایِ دستی طبق طراحی، نه سوئیتِ گیت |
 
 **۱۹ aggregator تودرتو** در `DECLARED_UNWIRED_NESTED_AGGREGATORS` نام‌برده شده‌اند:
 ۱۰ مورد در اجرای دستی ۲۰۲۶-۱۰-۲۶ سبز بودند، ۹ مورد قرمز. این اعلان یعنی «شناخته‌شده و
