@@ -44,7 +44,7 @@ async function main() {
 
   /* ── ابزار در دسترس؟ (قبل از هر منبعی — skip بدونِ cleanup) ── */
   let PostgresContainer;
-  try { ({ PostgresContainer } = require('@testcontainers/postgresql')); }
+  try { ({ PostgreSqlContainer } = require('@testcontainers/postgresql')); }
   catch (_) {
     sk('S1..S4 (PostgreSQL واقعی)', '@testcontainers/postgresql نصب نیست — npm i --no-save @testcontainers/postgresql؛ NOT-RUN هرگز PASS نیست');
     return summary(null, null, null);
@@ -64,7 +64,7 @@ async function main() {
   try {
     /* ── کانتینر واقعی ── */
     const started = Date.now();
-    container = await new PostgresContainer(IMAGE).withDatabase('payesh_pilot').start();
+    container = await new PostgreSqlContainer(IMAGE).withDatabase('payesh_pilot').start();
     const csAdmin = 'postgresql://' + container.getUsername() + ':' + encodeURIComponent(container.getPassword()) +
       '@' + container.getHost() + ':' + container.getMappedPort(5432) + '/' + container.getDatabase();
     console.log('  Container started in ' + ((Date.now() - started) / 1000).toFixed(1) + 's (mapped port ' + container.getMappedPort(5432) + ')');
