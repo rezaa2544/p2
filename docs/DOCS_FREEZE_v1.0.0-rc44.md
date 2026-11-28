@@ -8,7 +8,7 @@
 
 **نسخهٔ قفل:** ۱.۰.۰-rc44 | **تاریخ قفل:** ۲۰۲۶-۰۹-۱۳ | **مالک:** همگراییِ قفل پس از بازپایه روی main — چت ۶ (Arena)
 **وضعیت:** این سند نقطهٔ انجماد رسمی و **جاری** کتابخانهٔ مستندات است و جایگزین
-`DOCS_FREEZE_v1.0.0-rc1.md` تا `rc41` (تاریخی) می‌شود. فهرست زیر **همهٔ ۴۹۲ سند ریشهٔ**
+`DOCS_FREEZE_v1.0.0-rc1.md` تا `rc41` (تاریخی) می‌شود. فهرست زیر **همهٔ ۴۹۴ سند ریشهٔ**
 `docs/*.md` را در لحظهٔ قفل با هش دقیق ثبت می‌کند؛ خود این سند عمداً بیرون فهرست
 است (خودارجاعی ممکن نیست).
 
@@ -69,7 +69,7 @@
   (دست‌نخورده‌بودن با تاریخچهٔ کامیت و مرجِ ثبت‌شده در GitHub قابل اثبات است)؛
 - فهرست هش‌های زیر، اثرِ هر سند را به‌تنهایی قابل راستی‌آزمایی می‌کند؛
 - یکپارچگی کامل کتابخانه در `docs/POST_RESET_INTEGRITY_REPORT.md` ممیزی شده است.
-## ۳) فهرست اسناد ریشه با هش (شمار: ۴۹۲)
+## ۳) فهرست اسناد ریشه با هش (شمار: ۴۹۴)
 
 | سند | اثر (SHA-256) |
 |---|---|
@@ -128,7 +128,7 @@
 | `CODEBASE_STRUCTURE_STANDARD.md` | `sha256:27458eb89c2d70fcc3d627729822b85480296bd14d0f21faab63ffb9149f3f16` |
 | `CODE_STYLE.md` | `sha256:088d366d90dda64f5a7e8b31c1cf7c646e3d60816f5d3c76aac55f7258d04fe9` |
 | `COMPLETE_REPORT_FOR_CLOUD.md` | `sha256:40831a86e47d1d516b18853d15e78909003a4ef9cf1a3be3864d282f317976e8` |
-| `CONFIGURATION_REFERENCE.md` | `sha256:d404441362a2ed667b5ce2e3df7efcf10d754b312b4bca895a2bb570b3a04746` |
+| `CONFIGURATION_REFERENCE.md` | `sha256:3970660bc0e86918e11cec0568d2fc08b8b8269e0404b55dd112db54390fc0fd` |
 | `CONFLICT_MODEL_DESIGN.md` | `sha256:be53b0a4086abd9477b6fc5ef98df04b8b850707ba13726f33f358e96d6f4ff1` |
 | `CONTROL_PLANE_RECONCILIATION_PROTOCOL.md` | `sha256:d5bcb080e452776b865c73cea97c2dcf8e7534d0ff7e762b3dea2f2639de071c` |
 | `COST_ENVELOPE.md` | `sha256:78453b381cd0e011e45472169f4b9ff7d0178823847c406c8973204f61649733` |
@@ -205,13 +205,14 @@
 | `DOCS_FREEZE_v1.0.0-rc9.md` | `sha256:854b8da74ff9cb7a746499afe532610ee4adb569736f07a2eb8f5eb133f378ab` |
 | `DOCS_HEALTH_REPORT.md` | `sha256:36bf496d42732300a7872e76e6a3ce64dca6d52ed20eb1d9621fdce63f3d4169` |
 | `DOCS_INDEX.md` | `sha256:e27bdd732e71df85cf3b8102cb30fb7f7f0775c3a1b9b95ece53a91f2ad82aa1` |
-| `DOCS_METRICS.md` | `sha256:b12a7dd34152101772ac70a6ac86dc91fd61e6be9ab8cf939a3551f2133471d2` |
+| `DOCS_METRICS.md` | `sha256:7499f93d952a65463cbe76d1a9f55d9084a8cc3b8827f5f58002e51db6325344` |
 | `DOCUMENTATION_GOVERNANCE.md` | `sha256:01a5156c69ff0572f2b49dc2ce31453fdf59bfe30cec1a17f2d70a1dd4cfd3fd` |
 | `DOCUMENTATION_HANDOVER.md` | `sha256:e57a7e15f1b03c7ba8b5ed756dbc7c74f947086ad5ce45e4f5ecf6914977a2f4` |
 | `DOCUMENTATION_MAINTENANCE.md` | `sha256:dff12b6227b14b69e66d38bbe813d5365688ff8ce482a6fc9bbb2f12f855036e` |
-| `DOCUMENTATION_MAP.md` | `sha256:5c72a273f213af7927315d073cf0bcd8b2a35f37f28a2ad03a311f2ee6a74fa5` |
+| `DOCUMENTATION_MAP.md` | `sha256:55f82c57df21d7e4d4de380fc38f4d00d28338896499cd94ef2908d6e8797602` |
 | `DRILL_LOG_M15-12_SECURITY_SIM_2026-11-27.md` | `sha256:6e88637751bc17873c27a4b1c1d68658adc10f6a95ce66b54786576ad4c3364f` |
 | `DRILL_LOG_M15-14_OBSERVABILITY_2026-11-26.md` | `sha256:03b7756662f89103327d47a94f09e635a78d80d5db5676401287416dac5f0093` |
+| `DRILL_LOG_R52_RLS_REALPG_PILOT_2026-11-29.md` | `sha256:7e29ded2b82ce1df9725869e6a72d86e006723aac686a92fd04f259ac2a77a82` |
 | `DRILL_LOG_SI-013_ROTATION_REHEARSAL_2026-11-26.md` | `sha256:759188e9462ed6530b141f259c7ea24c8efa651b3fc515239e5c784253fda118` |
 | `DR_RUNBOOK.md` | `sha256:eba33f0ad562941cf8aea2087dae1318628708cb37b1330aa0bc1cb34c81cc89` |
 | `D_MAPPING_CLARIFICATION.md` | `sha256:3a46eb50802790fc057c021a1f3012dc1e5b30395e0fef7a864a0a0ecece8b7b` |
@@ -408,6 +409,7 @@
 | `RED_TEAM_EXERCISE_2026_Q3.md` | `sha256:34346602f0f036101774529e610f3fcd4536a4ba0d124a20ff4864237cf7e9ab` |
 | `REGIONAL_INTELLIGENCE_NETWORK_AUDIT.md` | `sha256:1fc3d7e7a82b824558383b7c7be69937faa61e45f2aa4db72e9afd57febb84aa` |
 | `REGIONAL_INTELLIGENCE_NETWORK_MODEL.md` | `sha256:163f3d6c1af2ceb6cb68028b005af50c18c38cfdd2926489cf7fbab347c2a3de` |
+| `RELEASE_GATE_AISHIPPING_2026-11-29.md` | `sha256:ef2efbc528509d576603b2f91d92adce1208217d00e00af58afad6bc30fff4c4` |
 | `RELEASE_GATE_CHECKLIST.md` | `sha256:6959441852029e2aecf5bae8ad28de3c8c753a34c1f5cbd37d80924933462676` |
 | `RELEASE_GATE_EVIDENCE.md` | `sha256:c1b52cb02299401a23e8fed0ff31c90ea5f7200bf3f0acb3d89e1c7e61ce6384` |
 | `RELEASE_NOTES.md` | `sha256:6c51b76d1dab5e3046ed2bf132fc1a97f487f1a1e9e79c64f41f91d48bd5d5e8` |
