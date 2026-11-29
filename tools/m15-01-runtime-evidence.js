@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const os = require('os');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 const { isValidActorProvinceTenantPolicy } = require('./m15-01-tenant-policy');
 
 const ROOT = path.join(__dirname, '..');
@@ -509,11 +509,16 @@ async function waitForApiReady(name, base, timeoutMs, artifactDir) {
       try { const st = JSON.parse(stateJson); if (st && st.OOMKilled) lines.push('OOMKilled: true'); } catch (_) {/* intentional no-op */}
     } catch (e) { lines.push('docker inspect failed: ' + ((e && e.message) || e)); }
     try {
-      const logs = execFileSync('docker', ['logs', '--tail', '500', name], {
-        cwd: ROOT, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe']
+      /* spawnSync (not execFileSync): a crashed container writes its stack to
+         stderr; `docker logs` itself exits 0 and emits stderr on ITS stderr —
+         execFileSync would drop it (first capture run lost the crash stack,
+         2026-11-29). Merge both streams. */
+      const r = spawnSync('docker', ['logs', '--tail', '500', name], {
+        cwd: ROOT, encoding: 'utf8', timeout: 15000
       });
-      lines.push('---- container stdout (tail 500) ----');
-      lines.push(String(logs || '').replace(/\s+$/, ''));
+      const combined = String((r.stdout || '') + (r.stderr || '')).replace(/\s+$/, '');
+      lines.push('---- container stdout+stderr (tail 500' + (combined ? '' : ' — EMPTY: process died before any output') + ') ----');
+      if (combined) lines.push(combined);
     } catch (e) {
       const err = e || {};
       lines.push('docker logs exit status: ' + String(err.status == null ? '?' : err.status));
