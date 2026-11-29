@@ -96,8 +96,13 @@ function stagingEnvs() {
   const one = (text, key) => { const m = text && text.match(new RegExp('^' + key + '=(.*)$', 'm')); return m ? m[1].trim() : null; };
   const pgPw = one(pgEnv, 'PGHA_PASSWORD');
   const rdPw = one(rdEnv, 'REDIS_PASSWORD');
-  if (pgPw) out.DATABASE_URL = 'postgres://postgres:' + encodeURIComponent(pgPw) + '@127.0.0.1:15432/payesh';
-  if (rdPw) out.REDIS_URL = 'redis://:' + encodeURIComponent(rdPw) + '@127.0.0.1:16379/0';
+  /* E4 real failover (2026-11-29): a promotion MOVES the primary — the port is
+     now env-driven (PGHA_PORT / REDIS_MASTER_PORT, defaults preserve the old
+     layout) so a real failover updates connection info, not this tool. */
+  const pgPort = one(pgEnv, 'PGHA_PORT') || '15432';
+  const rdPort = one(rdEnv, 'REDIS_MASTER_PORT') || '16379';
+  if (pgPw) out.DATABASE_URL = 'postgres://postgres:' + encodeURIComponent(pgPw) + '@127.0.0.1:' + pgPort + '/payesh';
+  if (rdPw) out.REDIS_URL = 'redis://:' + encodeURIComponent(rdPw) + '@127.0.0.1:' + rdPort + '/0';
   return out;
 }
 
