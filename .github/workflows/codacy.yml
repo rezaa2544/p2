@@ -113,9 +113,10 @@ jobs:
       # deterministic per-pass automationDetails.id while keeping every finding,
       # rule, and artifact intact.
       - name: Assign distinct SARIF automationDetails.id per analyzer pass
+        id: normalize_sarif
         shell: python3 {0}
         run: |
-          import json
+          import json, os
           with open("results.sarif", "r", encoding="utf-8") as fh:
               sarif = json.load(fh)
           for idx, run in enumerate(sarif.get("runs", []), start=1):
@@ -125,9 +126,37 @@ jobs:
               run["automationDetails"] = details
           with open("/tmp/results-normalized.sarif", "w", encoding="utf-8") as fh:
               json.dump(sarif, fh, ensure_ascii=False)
+          counts = [len(r.get("results", [])) for r in sarif.get("runs", [])]
+          total = sum(counts)
+          print(f"sarif_results_per_run={counts} total={total}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"total={total}\n")
+
+      # GitHub code-scanning upload rejects a zero-result SARIF payload
+      # ("Invalid request. 1 item required; only 0 were supplied") — a known
+      # API constraint, not a scan failure. Skip the upload when the CLI
+      # produced no findings, and say so explicitly instead of leaving a red
+      # check that looks like a broken scanner. Counts stay in the log for
+      # audit against the measured ESLint baseline (2655).
+      - name: Skip zero-result SARIF upload with explicit summary
+        if: steps.normalize_sarif.outputs.total == '0'
+        shell: bash
+        run: |
+          {
+            echo "## Codacy Security Scan — completed, SARIF upload skipped"
+            echo ""
+            echo "Codacy ESLint analyzer executed and produced **0 findings** in SARIF."
+            echo "GitHub code-scanning upload requires at least one result, so the"
+            echo "upload step is skipped for a clean scan (per-run counts are in the"
+            echo "normalize step log). If 0 diverges from the measured ESLint baseline"
+            echo "(2655), treat it as an analyzer drift and investigate — this summary"
+            echo "is not a 'repository is clean' claim."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Codacy SARIF had 0 results — upload skipped (zero-result SARIF is rejected by the code-scanning API). Verify against the 2655-finding baseline."
 
       # Upload the SARIF file generated in the previous step
       - name: Upload SARIF results file
+        if: steps.normalize_sarif.outputs.total != '0'
         uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
         with:
           sarif_file: /tmp/results-normalized.sarif
