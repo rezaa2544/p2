@@ -40,6 +40,7 @@
 | `PAYESH_SYNC_LOG` | پرچم | روشن | `off` | همه | لاگِ تغییرِ seq-دارِ همگام‌سازی (WP-06): `off` = نوشتنِ سطرهای `sync_change_log` در تراکنشِ persistOpsBatch غیرفعال می‌شود (مسیرِ قدیمیِ undo-log)؛ هر مقدارِ دیگر = روشن | `on` |
 | `PAYESH_SHUTDOWN_TIMEOUT_MS` | عدد | پیش‌فرض کد | — | همه | مهلت تخلیهٔ آرام هنگام سیگنال خاتمه | `10000` |
 | `PAYESH_TEST_SLOW_MS` | عدد | (بدون مقدار = غیرفعال) | — | فقط-تست | فعال‌سازی `/api/__slow` برای اثبات تخلیه | `3000` |
+| `PAYESH_TENANCY_STRICT` | پرچم | خاموش (Legacy) | — | همه | گیتِ تننسی سختگیر (W3، هم‌ترازِ strict anchor موج ۵): `1` = پنهان‌سازیِ تومبستون‌های NULL-tenant در `syncdelta.tombstonesSql` (سمتِ SQL) و فیلترِ `pull.js` (سمتِ JS)؛ پیش‌فرض = سازگاریِ Legacy — سند در `docs/DEPLOY.md` | — |
 
 ### ۲.۲ پایگاه داده (Database)
 

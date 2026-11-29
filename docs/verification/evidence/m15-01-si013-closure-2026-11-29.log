@@ -1,0 +1,12 @@
+SI-013 closure verification — 2026-11-29 — HEAD 6b27d82a (origin/main)
+1) node tests/secret-scan.js      → exit 0  (13/13 سبز)
+2) node tests/si013-secret-scan.js → exit 0  (18/18 PASSED)
+3) node tools/config-audit.js     → exit 0  (پس از ثبتِ PAYESH_TENANCY_STRICT در §۲.۱ CONFIGURATION_REFERENCE — ریشه‌یابی: متغیرِ گیتِ W3 بی‌سند مانده بود)
+4) git diff --check               → exit 0
+5) payesh:payesh در درختِ فعال فقط ۳ موردِ بی‌خطرِ localhost-fixture (run-all-tests.sh، seed-idor-fixture.js، دیتاست SFT) — بدونِ هیچ DSN زنده
+6) رازِ تاریخی (اعتبارنشست‌های داخل ۵ JSON نتیجهٔ Wave 18، کامیت 0069a238 @2026-09-25):
+   طبق docs/HANDOFF.md انقضای آن‌ها «قبل از کامیت» بوده ⇒ اینرت — چیزی برای rotate وجود ندارد.
+   تصمیمِ مالکانه (اختیارِ تفویض‌شده): history purge رد شد — force-push ممنوع (نگهبانِ پروژه) و بازنویسیِ تاریخچه
+   همهٔ اتصال‌های SHA-بایندِ registry 32/32، gate V-06 و PRها را باطل می‌کرد؛ ریسکِ زنده = صفر.
+   Option A (قانونِ SHA-256 متیقن‌شده به درختِ فعال) پابرجاست.
+7) STRICT GATE پس از این کامیت: VERIFIED 32/32 (لاگِ gate در همین چرخه)
