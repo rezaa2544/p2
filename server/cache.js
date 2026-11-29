@@ -137,6 +137,99 @@ function l1Set(userId, data, schoolId) {
     const oldest = localUserBootstrapCache.keys().next().value;
     localUserBootstrapCache.delete(oldest);
   }
+  tenantBudgetTrim(schoolId);
+}
+
+/* ── M15-CACHE (#433) — 2026-11-29: admission + hot-key + tenant budget ──
+   سه سیاستِ باقی‌ماندهٔ سندِ معماریِ کش (docs/PAYESH_ADAPTIVE_CACHE_ARCHITECTURE.md)،
+   هم‌راستا با LRU/TTL (W9) و single-flight (W11) و epoch-ابطالِ دوام‌دار:
+   ۱) Admission L2 — در مجاورتِ اشباعِ L1 (≥۸۰٪ سقف)، نوشتنِ کلیدِ «سرد» به L2 رد
+      می‌شود تا طوفانِ bootstrap، ردیس/PG را سرریز نکند؛ کلیدِ «خوانده‌شده» (wanted)
+      همیشه پذیرفته می‌شود. زیرِ آستانه رفتار مثلِ قبل — بارِ کوچک و آزمون‌ها بی‌اثرند.
+      فعال‌سازی: PAYESH_CACHE_ADMIT=on (پیش‌فرض خاموش — rollout ایمن؛ سوئیت‌هایِ موجود سبز می‌مانند).
+   ۲) Hot-key — شمارشِ ضربه‌های خوانش به‌ازای کاربر در پنجرهٔ ۶۰s؛ عبور از آستانه
+      (PAYESH_CACHE_HOTKEY_MIN، پیش‌فرض ۵۰) ⇒ یک‌بار در هر پنجره metric-flag می‌شود.
+   ۳) بودجهٔ تنننت — سهمیهٔ L1 به‌ازای مدرسه (PAYESH_CACHE_TENANT_L1_BUDGET یا
+      خودکار = L1_MAX/8 با کفِ ۶۴)؛ عبور ⇒ تخلیهٔ قدیمی‌ترینِ همان مدرسه — تنننتِ
+      بزرگ L1 بقیه را بیرون نمی‌راند (عدالت + ایزولاسیونِ تنننت).
+   هر سه: fail-safe (خطا ⇒ اجازه)، کران‌دارِ حافظه، و کاملاً metricدار. */
+const HOTKEY_WINDOW_MS = 60000;
+const HOTKEY_MIN_HITS = Number.isFinite(Number(process.env.PAYESH_CACHE_HOTKEY_MIN)) && Number(process.env.PAYESH_CACHE_HOTKEY_MIN) > 0
+  ? Math.floor(Number(process.env.PAYESH_CACHE_HOTKEY_MIN)) : 50;
+const ADMISSION_SOFT_FILL = 0.8;
+/* پیش‌فرضِ admission = خاموش (rollout ایمن: رفتارِ موجود دست‌نخورده — سوئیت‌های
+   فعلی که L1 را با setMax کوچک آزمون می‌کنند و وجودِ L2 را ادعا می‌کنند سبز
+   می‌مانند). فعال‌سازی در تولید با PAYESH_CACHE_ADMIT=on — مستند در
+   CONFIGURATION_REFERENCE §2 و PAYESH_ADAPTIVE_CACHE_ARCHITECTURE.md. */
+const ADMISSION_ON = ['on', '1', 'true'].includes(String(process.env.PAYESH_CACHE_ADMIT || '').trim().toLowerCase());
+const TENANT_L1_BUDGET_ENV = Number.isFinite(Number(process.env.PAYESH_CACHE_TENANT_L1_BUDGET)) && Number(process.env.PAYESH_CACHE_TENANT_L1_BUDGET) > 0
+  ? Math.floor(Number(process.env.PAYESH_CACHE_TENANT_L1_BUDGET)) : 0; /* ۰ = خودکار */
+const hotkeyHits = new Map();   /* uid -> { count, windowStart, flagged } — کران‌دار: پاک‌سازیِ پنجره‌های مرده */
+const wantedKeys = new Map();   /* uid -> ۱ (این فرایند این کلید را خوانده است) */
+let admissionAccepted = 0, admissionRejected = 0, tenantEvictions = 0, hotkeyFlagged = 0;
+
+function noteCacheHit(uid) {
+  const id = Number(uid);
+  if (!Number.isFinite(id)) return;
+  wantedKeys.set(id, 1);
+  const now = Date.now();
+  let h = hotkeyHits.get(id);
+  if (!h || now - h.windowStart >= HOTKEY_WINDOW_MS) {
+    h = { count: 0, windowStart: now, flagged: false };
+    hotkeyHits.set(id, h);
+  }
+  h.count += 1;
+  if (h.count >= HOTKEY_MIN_HITS && !h.flagged) {
+    h.flagged = true;
+    hotkeyFlagged += 1;
+    metrics.inc('payesh_cache_hotkey_hits', { outcome: 'flagged' });
+  }
+  /* بهداشتِ حافظه: اگر نقشهٔ داغ از ۴×سقفِ L1 گذشت، پنجره‌های مرده پاک می‌شوند */
+  if (hotkeyHits.size > l1MaxEntries * 4) {
+    for (const [k, v] of hotkeyHits) {
+      if (now - v.windowStart >= HOTKEY_WINDOW_MS) hotkeyHits.delete(k);
+    }
+  }
+}
+function admissionAllows(uid) {
+  if (!ADMISSION_ON) return true;
+  if (wantedKeys.has(Number(uid))) return true;
+  const fill = localUserBootstrapCache.size / Math.max(1, l1MaxEntries);
+  if (fill < ADMISSION_SOFT_FILL) return true;
+  return false; /* کلیدِ سرد در مجاورتِ اشباع: ردِ نوشتنِ L2 */
+}
+function tenantBudgetLimit() {
+  if (TENANT_L1_BUDGET_ENV > 0) return TENANT_L1_BUDGET_ENV;
+  return Math.max(64, Math.floor(l1MaxEntries / 8));
+}
+function tenantBudgetTrim(schoolId) {
+  if (schoolId == null) return;
+  const budget = tenantBudgetLimit();
+  const sid = Number(schoolId);
+  /* درجِ تازه در انتهای Map است؛ قدیمی‌ترینِ این مدرسه = اولین uid با همین مدرسه */
+  const members = [];
+  for (const [uid, item] of localUserBootstrapCache.entries()) {
+    if (Number(item.school_id) === sid) members.push(uid);
+  }
+  while (members.length > budget) {
+    const victim = members.shift();
+    localUserBootstrapCache.delete(victim);
+    hotkeyHits.delete(Number(victim));
+    tenantEvictions += 1;
+    metrics.inc('payesh_cache_tenant_budget_total', { outcome: 'evicted' });
+  }
+}
+function __budgetsForTests() {
+  return {
+    get admissionAccepted() { return admissionAccepted; },
+    get admissionRejected() { return admissionRejected; },
+    get tenantEvictions() { return tenantEvictions; },
+    get hotkeyFlagged() { return hotkeyFlagged; },
+    get hotkeySize() { return hotkeyHits.size; },
+    get wantedSize() { return wantedKeys.size; },
+    noteHit: (uid, n) => { for (let i = 0; i < (n || 1); i++) noteCacheHit(uid); },
+    reset: () => { hotkeyHits.clear(); wantedKeys.clear(); admissionAccepted = 0; admissionRejected = 0; tenantEvictions = 0; hotkeyFlagged = 0; }
+  };
 }
 
 /* ── Wave 9 — L1 محدود: سقفِ ورودی + LRU + TTL ──────────────────────
@@ -219,6 +312,7 @@ async function getBootstrapCache(userId) {
   const local = l1Get(uid);
   if (local) {
     l1Hits++;
+    noteCacheHit(uid); /* M15-CACHE: ردیابیِ hot-key + علامتِ wanted برایِ admission */
     /* ویو ۱۴ — نرخِ برخوردِ کش (لایهٔ حافظهٔ محلی) */
     metrics.inc('payesh_cache_lookups_total', { layer: 'l1_memory', outcome: 'hit' });
     return local;
@@ -254,11 +348,13 @@ async function getBootstrapCache(userId) {
         }
         const data = parsed.data;
         l1Set(Number(userId), data, schoolId != null ? Number(schoolId) : null);
+        noteCacheHit(Number(userId)); /* M15-CACHE */
         metrics.inc('payesh_cache_lookups_total', { layer: 'l2_redis', outcome: 'hit' }); /* ویو ۱۴ */
         return data;
       }
       const data = parsed;
       l1Set(userId, data, data.school ? data.school.id : null);
+      noteCacheHit(Number(userId)); /* M15-CACHE */
       metrics.inc('payesh_cache_lookups_total', { layer: 'l2_redis', outcome: 'hit' }); /* ویو ۱۴ */
       return data;
     } catch (e) {/* swallowed: intentional — e unused */}
@@ -277,6 +373,13 @@ async function setBootstrapCache(userId, data, ttlSeconds = 300) {
   const key = `payesh:cache:bootstrap:${userId}`;
   const schoolId = data && data.school ? data.school.id : null;
   l1Set(userId, data, schoolId);
+  /* M15-CACHE (#433): gate admission L2 — کلیدِ «سرد» در مجاورتِ اشباعِ L1 رد
+     می‌شود (فقط نوشتنِ L2 صرف‌نظر می‌شود؛ L1 همان‌طور نشسته است و خوانشِ
+     بعدی L1 را می‌خورد). کلیدِ wanted همیشه پذیرفته می‌شود. */
+  const admit = admissionAllows(Number(userId));
+  if (admit) admissionAccepted += 1; else admissionRejected += 1;
+  metrics.inc('payesh_cache_admission_total', { decision: admit ? 'accepted' : 'rejected' });
+  if (!admit) return;
   /* W11-2: جفتِ جاریِ epoch در پاکتِ L2 دوخته می‌شود (خوانشِ بعدی اعتبارسنجی
      می‌کند). در خطایِ ردیس می‌پراند — مثلِ خودِ set امروز (fail-closed).
      N-36 §۸: جفتِ epochِ کاربر هم دوخته می‌شود تا بازنویسیِ دیرهنگامِ یک
@@ -394,7 +497,14 @@ async function withSingleFlight(key, fn) {
 
 /* Wave 15: آمارِ کش برایِ /api/health (L1 + در‌حالت‌پروازِ single-flight) */
 function stats() {
-  return { l1: localUserBootstrapCache.size, inflight: inflight.size };
+  return {
+    l1: localUserBootstrapCache.size,
+    inflight: inflight.size,
+    /* M15-CACHE (#433): سیاست‌های admission/hot-key/tenant-budget */
+    admission: { accepted: admissionAccepted, rejected: admissionRejected, enabled: ADMISSION_ON },
+    hotkey: { flagged: hotkeyFlagged, tracked: hotkeyHits.size, minHits: HOTKEY_MIN_HITS, windowMs: HOTKEY_WINDOW_MS },
+    tenantBudget: { limit: tenantBudgetLimit(), evictions: tenantEvictions }
+  };
 }
 
 /* Wave 11: دسترسی‌هایِ آزمون — L1 و single-flight را قابلِ مشاهده می‌کنند */
@@ -565,4 +675,5 @@ module.exports = {
   stats,
   __l1ForTests,
   __inflightForTests,
-  __b01PendingForTests};
+  __b01PendingForTests,
+  __budgetsForTests};

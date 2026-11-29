@@ -41,6 +41,9 @@
 | `PAYESH_SHUTDOWN_TIMEOUT_MS` | عدد | پیش‌فرض کد | — | همه | مهلت تخلیهٔ آرام هنگام سیگنال خاتمه | `10000` |
 | `PAYESH_TEST_SLOW_MS` | عدد | (بدون مقدار = غیرفعال) | — | فقط-تست | فعال‌سازی `/api/__slow` برای اثبات تخلیه | `3000` |
 | `PAYESH_TENANCY_STRICT` | پرچم | خاموش (Legacy) | — | همه | گیتِ تننسی سختگیر (W3، هم‌ترازِ strict anchor موج ۵): `1` = پنهان‌سازیِ تومبستون‌های NULL-tenant در `syncdelta.tombstonesSql` (سمتِ SQL) و فیلترِ `pull.js` (سمتِ JS)؛ پیش‌فرض = سازگاریِ Legacy — سند در `docs/DEPLOY.md` | — |
+| `PAYESH_CACHE_ADMIT` | پرچم | خاموش | `on` | همه | گیتِ Admission L2 (M15-CACHE #433): `on` = در مجاورتِ اشباعِ L1 (≥80% سقف) نوشتنِ کلیدِ «سرد» به L2 رد می‌شود؛ کلیدِ خوانده‌شده همیشه پذیرفته؛ metric `payesh_cache_admission_total` | `on` |
+| `PAYESH_CACHE_HOTKEY_MIN` | عدد | `50` | — | همه | آستانهٔ hot-key (M15-CACHE): ضربه‌های خوانشِ یک کلید در پنجرهٔ 60s؛ عبور ⇒ یک flag در هر پنجره با metric `payesh_cache_hotkey_hits` | `100` |
+| `PAYESH_CACHE_TENANT_L1_BUDGET` | عدد | خودکار = `L1_MAX/8` (کف ۶۴) | — | همه | سهمیهٔ L1 به‌ازای مدرسه/تنننت (M15-CACHE): عبور ⇒ تخلیهٔ قدیمی‌ترینِ همان تنننت؛ metric `payesh_cache_tenant_budget_total` | `256` |
 
 ### ۲.۲ پایگاه داده (Database)
 

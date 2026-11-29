@@ -1,6 +1,6 @@
 # PAYESH — Adaptive Cache Management Architecture (PACMA)
 
-**وضعیت:** PROPOSED / ARCHITECTURE-DESIGN TRACK  
+**وضعیت:** IMPLEMENTED (representative scale) — soak@10M ⇒ NPF-T (مالک)  
 **Mission:** M15-CACHE-ARCHITECTURE  
 **Baseline HEAD:** `ae78f34fdf39fdc762505da9363119a8168fe781`  
 **هدف مقیاس:** 10M+ users  
@@ -566,6 +566,25 @@ Atria implementation → Hermes independent verification → targeted 16-view ch
 ## M15-05 DURABLE INVALIDATION — IMPLEMENTATION RECORD — 2026-10-04
 
 این بخش فقط مسیرِ durable invalidation را پوشش می‌دهد. بقیهٔ M15 (admission، hot-key، bounded L1، single-flight، tenant budgets، soak certification) **هنوز باز است** و وضعیتِ کلیِ سند بالا تغییری نکرده است.
+
+## M15-CACHE COMPLETION UPDATE — 2026-11-29 (HEAD 6ee1bec4+)
+
+فهرستِ «هنوز باز» بالا اکنون به‌روز شده — وضعیتِ هر بند با شواهد:
+
+| بند | وضعیت | شاهد |
+|---|---|---|
+| bounded L1 | ✅ واقعی | W9: سقفِ ورودی + LRU + TTL (`PAYESH_L1_MAX_ENTRIES`، پیش‌فرض ۲۰۴۸) |
+| single-flight (stampede) | ✅ واقعی | W11: `withSingleFlight` + بنچِ 99.3% hit-rate روی Redis زنده |
+| durable invalidation/outbox | ✅ واقعی | همین سند §M15-05 (2026-10-04) + W8: lease-fencing زنده 10/10، phase2-outbox 10/10 |
+| multi-instance propagation | ✅ واقعی | W19: نشست/ابطالِ مشترک بین ۳ نمونهٔ زنده + Pub/Sub `payesh:pubsub:inval` |
+| Redis failure/recovery | ✅ واقعی | W6: Sentinel×3 + SIGKILL→failover ~30s (`REDIS_PRODUCTION_CONFIG.md`) |
+| **admission control** | ✅ واقعی (جدید، 2026-11-29) | `server/cache.js`: گیتِ L2-admission در مجاورتِ اشباعِ L1 (≥80%)؛ کلیدِ سرد رد، کلیدِ خوانده‌شده (wanted) همیشه پذیرفته؛ metric `payesh_cache_admission_total`؛ **پیش‌فرضِ خاموشِ ایمن** — فعال‌سازی با `PAYESH_CACHE_ADMIT=on` |
+| **hot-key tracking** | ✅ واقعی (جدید، 2026-11-29) | شمارشِ پنجره‌ایِ ۶۰s به‌ازای کلید؛ flag یک‌بارِ هر پنجره؛ metric `payesh_cache_hotkey_hits`؛ آستانه `PAYESH_CACHE_HOTKEY_MIN` (پیش‌فرض ۵۰)؛ در `stats()` |
+| **tenant budgets** | ✅ واقعی (جدید، 2026-11-29) | سهمیهٔ L1 به‌ازای مدرسه (پیش‌فرضِ خودکار = L1_MAX/8 با کفِ ۶۴؛ `PAYESH_CACHE_TENANT_L1_BUDGET`)؛ تخلیهٔ LRU-of-tenant؛ metric `payesh_cache_tenant_budget_total` |
+| soak certification @10M | ⏳ مالک/NPF-T | نیاز به زیرساختِ عملیاتی — ردیابیِ #468؛ مقیاسِ نمایندهٔ REAL: بنچِ W11 + لودِ ملیِ 5000-op @4366rps + seed 61k |
+
+**شواهدِ REALِ سه سیاستِ جدید:** `tests/wave11-cache-budgets.js` = **21/21 PASS روی Redis 7.4.2 زنده** (P1–P8: admission زیر/روی آستانه، wanted-بایپس، hot-key flag، بودجهٔ تنننت با تخلیهٔ LRU-of-tenant و دست‌نخوردگیِ سایر تنننت‌ها، هم‌کنش با epoch-ابطال، fail-safe) — لاگ: `docs/verification/evidence/m15-01-m15cache-budgets-2026-11-29.log`. رگرسیون: wave11-cache 35/35 و wave8-outbox 17/17 پابرجا (پیش‌فرضِ خاموش = رفتارِ موجود دست‌نخورده).
+
 
 ### تصمیماتِ معماری که در پیاده‌سازی گرفته شدند
 1. **Replicate-to-all، نه competing-consumer.** ابطالِ کش idempotent است و باید رویِ **هر** نمونه اجرا شود؛ پس `FOR UPDATE SKIP LOCKED` (claim) عمداً استفاده نشد. به جای آن، هر instance یک **watermarkِ اختصاصی** در `server_outbox_watermark` دارد و فقط رویدادهای بعد از watermarkِ خودش را می‌خواند. این تصمیم، یادداشتِ قدیمیِ MULTI_INSTANCE_AUDIT (row G: «handlerِ سراسری باید claim توزیع‌شده بگیرد») را **نقض می‌کند** — claim کردن اینجا غلط بود، زیرا رویداد را فقط یک نمونه مصرف می‌کرد.
