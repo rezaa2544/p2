@@ -162,6 +162,11 @@ function probeStop() {
   {
     const cache = require('../server/cache');
     const redis = require('../server/redis');
+    /* W9-C (2026-11-29): واحدِ cache/redis باید خودش ردیس را init کند —
+       با REDIS_URL/DATABASE_URL پیکربندی‌شده، prodNoRedis بدونِ init
+       REDIS_UNAVAILABLE می‌پراند (قراردادِ fail-closedِ BUG-2). این بخش
+       پیش از بوتِ سرور است، پس initِ صریحِ ماژولِ ردیس الزامی است. */
+    await redis.init();
     const prevMax = cache.l1Stats().max;
     cache.setL1MaxEntries(3);
     for (let i = 1; i <= 4; i++) {
@@ -315,12 +320,19 @@ function probeStop() {
     chk('W9-6b خروجیِ ورکر هم‌ارزِ هستهٔ مرجع است', JSON.stringify(r1.json) === JSON.stringify(ref));
     const rBad = await req('GET', '/api/public-report?school_id=999999');
     chk('W9-6c مدرسهٔ نامعتبر → اولین مدرسهٔ فعال', rBad.status === 200 && rBad.json.report && rBad.json.report.sid === ref.report.sid);
-    /* تازگی: ساختِ کلاس با REST → شمارش در همان پاسخِ بعدی +۱ */
+    /* تازگی (2026-11-29): نوشتن از کانالِ رسمیِ sync — در مودِ JSON، نوشتنِ
+       v1 عمداً 503 AUTHORITY_UNAVAILABLE می‌دهد (اقتدارِ tenant_policy فقط
+       با PG سنجیده می‌شود؛ قراردادِ M15). تازگیِ گزارش پس از نوشتن مستقل از
+       کانال است: sync-op کلاس می‌سازد و شمارش در همان پاسخِ بعدی +۱ می‌شود. */
     const before = r1.json.report.classes;
-    const cr = await req('POST', '/api/v1/classes', { cookie: mgrCookie, body: { name: 'کلاس آزمون W9', grade: 10 } });
+    const wr = await req('POST', '/api/sync', { cookie: mgrCookie, body: { ops: [opX({ by: mgr.id, collection: 'classes', type: 'ins', user_id: mgr.id, school_id: sid, data: { school_id: sid, name: 'کلاس آزمون W9', grade: 10 } })] } });
     const r2 = await req('GET', '/api/public-report?school_id=' + sid);
-    chk('W9-6d کلاسِ تازه در گزارشِ همان لحظه (+۱)', cr.status === 201 && r2.json.report.classes === before + 1,
-      'cr=' + cr.status + ' ' + before + '→' + r2.json.report.classes);
+    chk('W9-6d کلاسِ تازه در گزارشِ همان لحظه (+۱)', wr.status === 200 && r2.json.report.classes === before + 1,
+      'wr=' + wr.status + ' ' + before + '→' + r2.json.report.classes);
+    const cr = await req('POST', '/api/v1/classes', { cookie: mgrCookie, body: { name: 'کلاس آزمون W9b', grade: 10 } });
+    chk('W9-6f نوشتنِ v1 بدونِ اقتدارِ PG → 503 AUTHORITY_UNAVAILABLE (قراردادِ M15)',
+      cr.status === 503 && cr.json && cr.json.code === 'AUTHORITY_UNAVAILABLE',
+      'cr=' + cr.status + ' ' + JSON.stringify(cr.json || {}).slice(0, 80));
     const ref2 = computePublicReport(store, sid);
     chk('W9-6e هم‌ارزی پس از تغییر هم برقرار', JSON.stringify(r2.json) === JSON.stringify(ref2));
   }

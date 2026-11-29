@@ -74,6 +74,7 @@ mkdir -p /home/payesh/data /home/payesh/backups
 | `PAYESH_ENV` | `production` | گیتِ TLS (بدونِ گواهیِ CA یا پروکسیِ اعلام‌شده بوت fail-fast) |
 | `DATABASE_URL` | `postgres://payesh:…@db:5432/payesh` | دیتابیسِ رابطه‌ایِ مرجع (PG زنده؛ هویت و مالکیت از اینجا خوانده می‌شود) |
 | `REDIS_URL` | `redis://…` | کشِ توزیع‌شده/قفل/ریت‌لیمیت (در تولید اجباری) |
+| `PAYESH_TENANCY_STRICT` | `(تنظیم نشود)` | Wave 3 — با مقدارِ `1`: مسیرِ delta/tombstone (`syncdelta.tombstonesSql` + فیلترِ JS در `pull.js`) مثلِ strict anchor موج‌۵ عمل می‌کند — تومبستونِ بدونِ `school_id` از pullِ مدرسه‌ای پنهان می‌شود. پیش‌فرض = رفتارِ Legacy (`(school_id IS NULL OR school_id=$n)`) برایِ سازگاریِ کلاینت‌هایِ فعلی |
 | `PAYESH_OTP_PEPPER` | `(۶۴+ کاراکترِ تصادفی)` | pepperِ هشِ OTP — بدونِ آن به `PAYESH_JWT_SECRET` برمی‌گردد |
 | `PAYESH_DEV_OTP_BYPASS` | **تنظیم نشود** | ⚠️ **دریچهٔ ورودِ `0000`:** فقط مقدارِ دقیق `1` آن را روشن می‌کند (A-02) |
 

@@ -16,6 +16,12 @@ const { sendJsonCompressed } = require('./compress'); /* Delta Phase 4 (gap 2) *
 const metrics = require('./metrics'); /* Delta Phase 4 (gaps 2+4) */
 const policy = require('./policy'); /* P0 (حریمِ داده): محدودهٔ جغرافیایی دفتر */
 
+/* W3 (2026-11-29): گیتِ tenancy سخت‌گیرانه — هم‌زمان با syncdelta.tenancyStrict
+   (یک قرارداد، دو نقطهٔ اعمال: SQL-side و JS-side). */
+function tenancyStrict() {
+  return process.env.PAYESH_TENANCY_STRICT === '1';
+}
+
 /* ── Gap 1 (Delta Hardening Phase 2): long-lived delta cutoff ─────────
    A delta whose `since` is older than DELTA_MAX_AGE_DAYS (default 7) is
    upgraded to a FULL snapshot: the delta window grows unboundedly for
@@ -414,6 +420,11 @@ function createPull(ctx) {
         const dAt = d.at ? new Date(d.at).getTime() : 0;
         if (dAt <= sinceTime) return false;
         if (session.role === 'superadmin') return true;
+        /* W3 (2026-11-29): قاعدهٔ JS-side با SQL-side هم‌تراز شد — با
+           PAYESH_TENANCY_STRICT=1 تومبستونِ بدونِ school_id هم مثلِ
+           dbquery.js (strict anchor) از pullِ مدرسه‌ای پنهان می‌شود؛
+           پیش‌فرضِ Legacy همان escapeِ NULL است (سازگاری). */
+        if (tenancyStrict()) return Number(d.school_id) === schoolId;
         if (d.school_id == null || Number(d.school_id) === schoolId) return true;
         return false;
       }).map(d => ({ c: d.c, id: d.id, at: d.at }));

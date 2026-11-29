@@ -157,13 +157,28 @@ function deltaKeysetSql(table, o) {
  * empty) table would LOSE real deletions. Activation is PENDING on the push /
  * write side becoming PostgreSQL-native (see docs/SYNC_PROTOCOL.md).
  */
+/* W3 (2026-11-29): گیتِ tenancy سخت‌گیرانه — فقط با پرچمِ صریحِ محیط فعال
+   می‌شود (پیش‌فرض = رفتارِ Legacyِ بدونِ تغییر). سند: docs/ENV_FLAGS.md. */
+function tenancyStrict() {
+  return process.env.PAYESH_TENANCY_STRICT === '1';
+}
+
 function tombstonesSql(o) {
   o = o || {};
   const params = [o.sinceISO];
   const preds = [`deleted_at > $1`];
   if (o.schoolId != null) {
     params.push(Number(o.schoolId));
-    preds.push(`(school_id IS NULL OR school_id = $${params.length})`);
+    /* W3 (2026-11-29): گیتِ PAYESH_TENANCY_STRICT=1 — هم‌ترازسازی مسیرِ
+       delta/tombstone با «strict anchor» موج‌۵ در dbquery.js (بدونِ
+       escapeِ NULL). پیش‌فرضِ Legacy همان `(school_id IS NULL OR …)` است
+       (سازگاریِ کامل؛ SQLِ canonicalِ pin‌شده در tests/n17-*.js تغییر
+       نمی‌کند). در حالتِ strict، تومبستون‌هایِ بدونِ school_id (رکوردهای
+       سراسری) از pullِ مدرسه‌ای پنهان می‌شوند — همان قاعده‌ای که
+       dbquery.js برایِ خواندنِ زنده اعمال می‌کند. */
+    preds.push(tenancyStrict()
+      ? `school_id = $${params.length}`
+      : `(school_id IS NULL OR school_id = $${params.length})`);
   }
   const where = preds.join(' AND ');
   return {
