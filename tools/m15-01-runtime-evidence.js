@@ -489,12 +489,52 @@ function startApiContainer(cfg, name, overrides, runtimeState) {
   return info;
 }
 
-async function waitForApiReady(name, base, timeoutMs) {
+async function waitForApiReady(name, base, timeoutMs, artifactDir) {
   const end = Date.now() + (timeoutMs || 120000);
   let lastStatus = null;
+  /* RCA helper: when the API container dies before readiness (or readiness
+     times out), the container's own stdout/stderr is the only truthful
+     witness. Docker deletes nothing here (container still exists, restart=no),
+     so `docker logs` + `docker inspect .State` capture the crash reason into
+     the run artifact and the step log — without it, exit_code=1 alone is
+     undiagnosable (observed 2026-11-29: api_container_exited_before_readiness
+     with zero container output anywhere). */
+  function captureContainerDiagnostics(phase) {
+    const lines = ['==== API container boot diagnostics — ' + phase + ' @ ' + new Date().toISOString() + ' ===='];
+    try {
+      const stateJson = execFileSync('docker', ['inspect', '--format={{json .State}}', name], {
+        cwd: ROOT, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe']
+      }).trim();
+      lines.push('docker inspect .State: ' + stateJson);
+      try { const st = JSON.parse(stateJson); if (st && st.OOMKilled) lines.push('OOMKilled: true'); } catch (_) {/* intentional no-op */}
+    } catch (e) { lines.push('docker inspect failed: ' + ((e && e.message) || e)); }
+    try {
+      const logs = execFileSync('docker', ['logs', '--tail', '500', name], {
+        cwd: ROOT, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe']
+      });
+      lines.push('---- container stdout (tail 500) ----');
+      lines.push(String(logs || '').replace(/\s+$/, ''));
+    } catch (e) {
+      const err = e || {};
+      lines.push('docker logs exit status: ' + String(err.status == null ? '?' : err.status));
+      if (err.stdout) { lines.push('---- container stdout (tail 500) ----'); lines.push(String(err.stdout).replace(/\s+$/, '')); }
+      if (err.stderr) { lines.push('---- container stderr (tail 500) ----'); lines.push(String(err.stderr).replace(/\s+$/, '')); }
+    }
+    const text = lines.join('\n') + '\n';
+    try { console.error('##[group]api container diagnostics (' + phase + ')'); console.error(text); console.error('##[endgroup]'); } catch (_) {/* intentional no-op */}
+    try {
+      if (artifactDir) {
+        fs.mkdirSync(artifactDir, { recursive: true });
+        fs.writeFileSync(path.join(artifactDir, 'api-container-boot-diagnostics.log'), text, { encoding: 'utf8', mode: 0o600 });
+      }
+    } catch (_) {/* intentional no-op */}
+  }
   while (Date.now() < end) {
     const state = containerSummary(name);
-    if (!state.running) throw new Error('api_container_exited_before_readiness:' + state.exit_code);
+    if (!state.running) {
+      captureContainerDiagnostics('exited_before_readiness exit_code=' + state.exit_code);
+      throw new Error('api_container_exited_before_readiness:' + state.exit_code);
+    }
     try {
       const { response, text } = await fetchText(new URL('/api/readiness', base), {}, 5000);
       lastStatus = response.status;
@@ -542,12 +582,13 @@ async function waitForApiReady(name, base, timeoutMs) {
     }
     await sleep(500);
   }
+  captureContainerDiagnostics('readiness_timeout last_status=' + String(lastStatus || 'no_response'));
   throw new Error('api_readiness_timeout:' + String(lastStatus || 'no_response').slice(0, 60));
 }
 
 async function bootApi(cfg, name, base, runtimeState, overrides) {
   const container = startApiContainer(cfg, name, overrides, runtimeState);
-  const ready = await waitForApiReady(name, base, 120000);
+  const ready = await waitForApiReady(name, base, 120000, path.dirname(cfg.artifact_path));
   return { container, readiness: ready.readiness, health: ready.health };
 }
 
