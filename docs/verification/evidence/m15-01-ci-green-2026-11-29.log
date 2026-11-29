@@ -71,3 +71,21 @@ M15-01 / REQUEST #10 — CI GREEN RESTORATION EVIDENCE — 2026-11-29
     wave3-tenancy-strict 8/8 (DATABASE_URL=payesh_demo زنده + Redis master) ·
     run.js 39/39 · api 32/32 · smoke 547/547 · secret-scan 13/13 ·
     config-audit exit0 · docs-stats freeze-check exit0 (692=659+33).
+
+(۹) پیوستِ همان روز — دو ریشهٔ دور دوم (CI روی 1218dd64):
+    • 033.down هفت ایندکسِ مشترک‌نام با 007/012 را حذف می‌کرد ⇒ rollbackِ
+      012 («ALTER INDEX idx_attendance_school_date_id RENAME») با
+      «relation does not exist» می‌مرد (گام‌های 012-crash و Rollback chain).
+      فیکس: 033.down = no-op عمدی (BEGIN/COMMIT، بدونِ DROP) — برگشتِ 033
+      شیءِ مالکِ مهاجرتِ دیگری را نمی‌دزدید.
+      اثباتِ REAL: up 33 ⇒ down-all ⇒ «Rolled back total 33»، ledger=0،
+      rc=0؛ migration-012-crash-recovery-live ⇒ PASS روی PG 17 زنده.
+    • DOCS_STATS STALE (exit 5 در pre-flight): ویرایشِ ۴ سندِ docs در
+      2479bc6e هش‌های مانیفستِ DOCS_FREEZE_rc44 را کهنه کرد؛ چکِ محلیِ
+      پیشین به‌خطا سبز خوانده شده بود (exit code بلعیدهٔ pipe). فیکس:
+      docs-stats-sync --freeze (مانیفست ۵۰۲ سندِ ریشه) ⇒ --freeze --check
+      rc=0. درس: exit code هرگز پشتِ pipe نخوانده شود.
+    • n21-1 وابسته به store محلی است؛ seed تازه ⇒ hw_submissions null ⇒
+      VARCHAR(255) = نسخهٔ کامیت‌شده؛ live-lane پیش از هر سوئیت generic
+      seed می‌کند ⇒ CI قطعی سبز. (wave9-performance فایلِ store را
+      بازنویسی می‌کند — فقط پیش از live-lane است، پس ریسکی برای CI نیست.)

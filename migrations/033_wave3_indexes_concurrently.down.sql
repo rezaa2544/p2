@@ -1,12 +1,11 @@
--- rollback 033: drop the seven Wave 3 keyset indexes (they remain declared
--- in server/schema.sql and in 007; re-running 007 or schema.sql recreates
--- them non-concurrently).
+-- rollback 033: عمداً no-op — هفت ایندکسی که forwardِ این مهاجرت
+-- «بازتأیید» می‌کند (CREATE INDEX CONCURRENTLY IF NOT EXISTS) همان اشیای
+-- مالک‌شدهٔ 007 (موجِ ۳) و مسیرِ پارتیشن‌بندیِ 012 هستند؛ نام‌ها مشترک‌اند و
+-- حذفشان در برگشت، اشیای مالکِ مهاجرت‌های پیشین را می‌دزدد و down-all را
+-- می‌شکند (اثباتِ واقعی 2026-11-29، CI روی 1218dd64: rollbackِ 012 ⇒
+-- «relation "idx_attendance_school_date_id" does not exist»). برگشتِ 033
+-- یعنی هیچ شیءِ جدیدی باقی نمی‌ماند که مالکِ مهاجرتِ دیگری باشد — چیزی
+-- برای حذف نیست؛ بازسازیِ non-concurrent با اجرای دوبارهٔ 007/schema.sql
+-- ممکن است و برگشتِ آن مالکیتِ 007 را نقض نمی‌کند.
 BEGIN;
-DROP INDEX IF EXISTS idx_users_school_role_id;
-DROP INDEX IF EXISTS idx_users_role_school_id;
-DROP INDEX IF EXISTS idx_classes_school_grade_id;
-DROP INDEX IF EXISTS idx_attendance_school_date_id;
-DROP INDEX IF EXISTS idx_attendance_student_date_id;
-DROP INDEX IF EXISTS idx_grades_school_id_id;
-DROP INDEX IF EXISTS idx_grades_school_student_id;
 COMMIT;
