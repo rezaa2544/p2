@@ -10,6 +10,7 @@
 !server/**
 !authz/
 !authz/write-perms.json
+!authz/abac-policies.json
 !tools/
 !tools/m15-01-route-load.js
 
