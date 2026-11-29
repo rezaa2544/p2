@@ -75,6 +75,14 @@ function getColumnType(colName, fieldName, sampleVal) {
   if (colName === 'donations' && fieldName === 'amount') return 'NUMERIC(14, 2)';
   if (colName === 'training_courses' && fieldName === 'hours') return 'INTEGER';
   if (colName === 'safety_drills' && (fieldName === 'participant_count_staff' || fieldName === 'participant_count_students')) return 'INTEGER';
+  /* W18/W9 bench 2026-11-29: canonical chain (001_initial.sql) declares
+     assoc_minutes.archived VARCHAR(255) and server/public-report-sql.js filters
+     with `(archived IS NULL OR archived = '')`. Data-sample inference used to
+     pick BOOLEAN for this column, so the tool-built schema diverged from the
+     migration chain and the public-report PG path failed fail-closed (503)
+     with `invalid input syntax for type boolean: ""` on a live staging.
+     Pin the column to the canonical migration-chain type. */
+  if (colName === 'assoc_minutes' && fieldName === 'archived') return 'VARCHAR(255)';
   if (fieldName === 'national_id' || fieldName === 'father_nid' || fieldName === 'mother_nid') return 'VARCHAR(10)';
   if (fieldName === 'phone' || fieldName === 'mobile' || fieldName === 'tel') return 'VARCHAR(20)';
   if (fieldName === 'postal_code') return 'VARCHAR(10)';
