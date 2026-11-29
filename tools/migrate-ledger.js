@@ -185,6 +185,20 @@ function hasInternalTransactionControl(sql) {
   return hasCommit && (hasProc || hasCall);
 }
 
+/* True when a migration contains real (non-comment) CREATE [UNIQUE] INDEX
+   CONCURRENTLY DDL. CONCURRENTLY cannot run inside a transaction block
+   (SQLSTATE 25001, PreventInTransactionBlock), so such migrations must be
+   applied statement-by-statement outside any explicit transaction, with the
+   ledger row written afterwards in its own transaction — the same shapes the
+   internal-transaction-control branch already uses. Every statement in such
+   a migration must be idempotent (IF NOT EXISTS): a mid-file failure commits
+   the earlier statements, and a rerun replays them harmlessly. This is what
+   broke the fresh-DB chain on CI (033 wrapped in BEGIN…COMMIT ⇒ 25001). */
+function hasConcurrentIndexDdl(sql) {
+  const code = sql.split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
+  return /CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY/i.test(code);
+}
+
 /* 🔴 مرزِ ثابتِ DDL: این دو رشتهٔ ثابتِ ماژولی‌اند — هیچ ورودیِ بیرونی
    در آن‌ها جای نمی‌گیرد. `CREATE TABLE` و SELECTِ ثابت نمی‌توانند با
    پارامترِ $N نوشته شوند (DDL پارامتری نمی‌شود)، پس ثابتِ سراسریِ
@@ -356,7 +370,11 @@ async function migrateUp(client, options = {}) {
         assertMigrationIdentity(file.version, file.name);
         const ledgerSql = `\nINSERT INTO schema_migrations (version, name, applied_at, checksum) VALUES ('${file.version.replace(/'/g, "''")}', '${file.name.replace(/'/g, "''")}', NOW(), '${file.checksum.replace(/'/g, "''")}');\n`;
         const hasInternalTx = /\bCOMMIT\s*;/i.test(cleanedContent);
-        const scriptSql = hasInternalTx
+        /* CREATE INDEX CONCURRENTLY raises 25001 (PreventInTransactionBlock)
+           inside BEGIN…COMMIT — feed the script unwrapped (psql autocommits
+           each statement) exactly like internal-transaction-control files. */
+        const noWrap = hasInternalTx || hasConcurrentIndexDdl(cleanedContent);
+        const scriptSql = noWrap
           ? `${cleanedContent}\n${ledgerSql}`
           : `BEGIN;\n${cleanedContent}\n${ledgerSql}COMMIT;\n`;
         /* 🔴 مرزِ ورودی: URL به‌عنوانِ آخرین آرگومانِ موقعیتی به psql می‌رود؛
@@ -378,9 +396,13 @@ async function migrateUp(client, options = {}) {
            each statement gets its own message and its own implicit block (a
            single statement without BEGIN is not wrapped), so COMMIT inside a
            procedure is legal. The ledger row is written afterwards in its own
-           transaction, matching the psql path's hasInternalTx behaviour. */
+           transaction, matching the psql path's hasInternalTx behaviour.
+           CREATE INDEX CONCURRENTLY migrations (hasConcurrentIndexDdl) need
+           the same split treatment: CONCURRENTLY is illegal inside a
+           transaction block (25001), while each single statement runs in its
+           own implicit transaction. */
         const content = prepareMigrationSql(file.content);
-        if (hasInternalTransactionControl(content)) {
+        if (hasInternalTransactionControl(content) || hasConcurrentIndexDdl(content)) {
           for (const stmt of splitSqlStatements(content)) {
             await client.query(stmt);
           }

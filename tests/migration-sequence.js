@@ -15,7 +15,9 @@
    قراردادِ سنجیده‌شده (docs/MIGRATION_GUIDE.md §۱):
      • پیشوندِ عددیِ سه‌رقمی، پیوسته از ۰۰۱، بدونِ پرش و بدونِ استفادهٔ مجدد
      • هر `NNN_name.sql` یک `NNN_name.down.sql` دارد
-     • هر مهاجرت در `BEGIN … COMMIT` اجرا می‌شود
+     • هر مهاجرت تراکنشی است: خودتراکنش (`BEGIN … COMMIT`)، یا بی‌تراکنش‌کُنترل
+       (ledger خودش می‌پیچد)، یا استثنای ثبت‌شدهٔ `CREATE INDEX CONCURRENTLY`
+       (بیرونِ تراکنش، جمله‌به‌جمله — SQLSTATE 25001)
      • بلوک‌ها تا جای ممکن توان‌پذیر (ایدمپاتنت) اند
      • مهاجرتِ forward هرگز `DROP TABLE` نمی‌کند (انقباض = مهاجرتِ جدا)
    ═══════════════════════════════════════════════════════════════════ */
@@ -83,13 +85,24 @@ chk('شمارِ جفت‌ها برابر است', forwards.length === downs.leng
 
 // ── ۴. تراکنش و ایمنی ──────────────────────────────────────────────
 grp('MS-TX — تراکنش و ایمنی');
-const noBegin = forwards.filter((f) => !/BEGIN;/.test(rd('migrations/' + f)));
-chk('همهٔ مهاجرت‌های forward با `BEGIN;` آغاز می‌شوند',
-  noBegin.length === 0, 'بدونِ BEGIN: ' + (noBegin.join(',') || '—'));
-
-const noCommit = forwards.filter((f) => !/COMMIT;/.test(rd('migrations/' + f)));
-chk('همهٔ مهاجرت‌های forward با `COMMIT;` پایان می‌یابند',
-  noCommit.length === 0, 'بدونِ COMMIT: ' + (noCommit.join(',') || '—'));
+/* سیاستِ تراکنش — هم‌سو با tools/migrate-ledger.js (سه شکلِ مجاز):
+     ۱. خودتراکنش: BEGIN; … COMMIT; در خودِ فایل.
+     ۲. بی‌تراکنش‌کُنترل: ledger خودش BEGIN…COMMIT می‌پیچد (اجرای اتمی).
+     ۳. استثنای ثبت‌شدهٔ no-tx: CREATE INDEX CONCURRENTLY داخلِ تراکنش ممکن
+        نیست (SQLSTATE 25001 — PreventInTransactionBlock) — ledger این
+        مهاجرت‌ها را جمله‌به‌جمله بیرونِ تراکنش اجرا می‌کند؛ پس همهٔ
+        جمله‌ها باید idempotent باشند (MS-IDEM بالاتر سنجیده می‌شود).
+   تنها حالتِ قرمز: تراکنش‌کُنترلِ ناقص/مخلوط — BEGIN بدونِ COMMIT یا برعکس،
+   یا CONCURRENTLY همراهِ تراکنشِ داخلی. سنجش روی SQLِ اجرایی (بی‌کامنت). */
+const txPolicy = forwards.filter((f) => {
+  const code = rd('migrations/' + f).split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
+  const hasBegin = /\bBEGIN\s*;/i.test(code);
+  const hasCommit = /\bCOMMIT\s*;/i.test(code);
+  const concurrent = /CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY/i.test(code);
+  return concurrent ? (hasBegin || hasCommit) : (hasBegin !== hasCommit);
+});
+chk('سیاستِ تراکنش: خودتراکنش، یا پیچِ ledger، یا استثنای CONCURRENTLY (بدونِ تراکنشِ ناقص)',
+  txPolicy.length === 0, 'تراکنشِ ناقص/مخلوط: ' + (txPolicy.join(',') || '—'));
 
 /* روی SQLِ اجرایی سنجیده می‌شود، نه روی توضیحات: یک مهاجرت که در سربرگش
    می‌نویسد «بدونِ DROP TABLE» نباید به‌خاطرِ همان جمله قرمز شود. (قالبِ

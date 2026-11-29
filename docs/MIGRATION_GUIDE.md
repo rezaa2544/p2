@@ -6,7 +6,7 @@
 
 > **تغییراتِ نسخهٔ ۲:** استراتژیِ شماره‌گذاریِ پیوسته (§۱.۱) · رویهٔ بازگشتِ
 > تفکیک‌شده برای هر مهاجرت (§۴) · چک‌لیستِ نگارشِ مهاجرتِ تازه (§۷.۱) ·
-> قراردادِ مهاجرت‌های آینده (§۹) · جدولِ §۸ همگام با دیسک (۰۰۱–۰۲۷؛ ۲۷ فایلِ forward در درخت، نه ادعای اعمال روی محیط).
+> قراردادِ مهاجرت‌های آینده (§۹) · جدولِ §۸ همگام با دیسک (۰۰۱–۰۳۳؛ ۳۳ فایلِ forward در درخت، نه ادعای اعمال روی محیط).
 > دلیلِ بازنگری: تصادمِ شمارهٔ ۰۰۴ — `docs/MIGRATION_DECISION.md`.
 
 > این سند قراردادِ تغییر اسکیماست. هیچ تغییری در ساختار دیتابیس خارج از این
@@ -230,7 +230,7 @@ $ node tools/migrate-helper.js --next
 - [ ] هر `CREATE TABLE/INDEX/SEQUENCE/VIEW` با `IF NOT EXISTS` — `MS-IDEM`
 - [ ] هر `ALTER TABLE … ADD COLUMN` با `IF NOT EXISTS`، یا درونِ بلوکِ `DO $$` با `IF NOT EXISTS (SELECT … FROM information_schema…)` — `MS-IDEM`
 - [ ] **هیچ** `DROP TABLE` — انقباض باید مهاجرتِ جدا باشد — `MS-TX`
-- [ ] `CREATE INDEX CONCURRENTLY` **نه** — داخلِ تراکنش ممکن نیست؛ برای تولید، دستی با `CONCURRENTLY` اعمال و در گزارشِ موج ثبت شود — **دستی**
+- [ ] `CREATE INDEX CONCURRENTLY` فقط به‌صورتِ مهاجرتِ **بدونِ تراکنش** (بدونِ `BEGIN;/COMMIT;`) و همهٔ جمله‌ها با `IF NOT EXISTS` — ledger آن را جمله‌به‌جمله بیرونِ تراکنش اجرا می‌کند (داخلِ تراکنش SQLSTATE 25001 می‌دهد؛ سیاستِ سه‌شکلیِ `MS-TX`) — `MS-IDEM`
 - [ ] اگر کوئری‌ای زیرِ قفلِ انحصاری اجرا می‌شود و پیشیکیتِ مقدارِ پویا دارد: مقدار را **ثابتِ زمانِ پلان** کنید (psql `\gset` + لیترال)، نه زیرپلان/پارامتر — مقدارِ مجهول برای planner ⇒ تخمینِ پیش‌فرض ⇒ join شکلِ بد ⇒ پنجرهٔ قفلِ چندده‌ثانیه‌ای (درسِ رانِ چهارمِ مانورِ ۲۵M — `WAVE10_DB_SCALE.md` §۹.۲/§۹.۷) — **دستی**
 - [ ] سربرگ: چرا این مهاجرت لازم است + اندازه‌گیریِ قبل/بعد اگر مسیرِ پرترافیک را لمس می‌کند — **دستی**
 
@@ -284,8 +284,11 @@ $ node tools/migrate-helper.js --next
 | ۰۲۸ | `028_sync_change_log.sql` / `.down` | جدولِ فقط-الحاقِ `sync_change_log` — لاگِ تغییرِ seq-دار برای همگام‌سازی لاگ‌مبنا (WP-06 / #434): `seq` مونوتون + `collection/record_id/school_id/op/version/at` + دو ایندکسِ cursor (`(collection,id)` و `(school_id,id)` برای گاردِ PHASE6). خوانندهٔ delta از undo-log به cursor روی seq مهاجرت می‌کند (fallback به مسیر قدیمی وقتی log خالی است)؛ producer در همان تراکنشِ persistOpsBatch می‌نویسد (الگوی cache-invalidation-events) | قابلیتِ جدید (WP-06 — M15-SYSTEM-READINESS #434) |
 | ۰۲۹ | `029_audit_worm_fp.sql` / `.down` | اثرِ انگشتِ payload برای WORMِ حسابرسی — ستونِ `fp = sha256(canonical(payload))` + ایندکسِ یکتا: خطوطِ `audit.log` فاقدِ seq عددی‌اند و پس از چرخشِ فایل شمارهٔ خط جابه‌جا می‌شود؛ import دوباره با fp بی‌اثر (idempotent) و seq از دنبالهٔ جدول داده می‌شود. سخت‌سازیِ `tools/audit-worm-import.js`: fail-closed در هر دو حالت (بدونِ PG زنده ⇒ `PG_REQUIRED` و exit 2 — «rows=0» جعلیِ verify حذف شد) + پایانِ تمیزِ pool (بدونِ آن پروسه روی کلاینتِ idle معلق می‌ماند). E2E زنده: ۲۷ رویداد → verify سبز → re-import بی‌اثر → دست‌کاریِ عمدی (bypass ابر‌یوزر) ⇒ `CHAIN BROKEN` و exit 1 → ترمیم ⇒ سبز | سخت‌سازیِ M15-05 (فالس‌گرین + idempotency) |
 | ۰۳۰ | `030_rls_tenant_isolation.sql` / `.down` | RLS به‌عنوان دفاعِ عمق‌دار (گزینهٔ B — امضای مالک 2026-11-25، برگهٔ `M15_ARCHITECTURE_SIGNOFF.md`): روی «هر» جدولی که ستونِ `school_id` دارد (۸۰ جدول، فهرست از schema واقعی در لحظهٔ اجرا) `ENABLE/FORCE ROW LEVEL SECURITY` + سیاستِ `tenant_isolation` با `current_setting('payesh.tenant', true)`؛ بدونِ SET = مقایسه NULL = صفر سطر (fail-closed). نقشِ `payesh_admin` (NOLOGIN BYPASSRLS) برای مهاجرت/ابزار (معیار ۴). سوئیتِ زندهٔ `tests/m15-03-rls-tenant-isolation.js` — ۱۳/۱۳: RLS+FORCE روی همهٔ ۸۰ جدول، fail-closed بدونِ SET، cross-tenant دو‌جهته، ردِ WITH CHECK، superuser/BYPASSRLS، self-skip صادقانه بدونِ DATABASE_URL | قابلیتِ جدید (M15-03 — جداسازیِ multi-tenant) |
+| ۰۳۱ | `031_wave9_schools_active.sql` / `.down` | ایندکسِ جزئیِ فهرستِ مدارسِ فعالِ گزارشِ عمومی — `idx_schools_active_id ON schools (id) WHERE active IS TRUE`: حذفِ الگویِ O(N) روی دیتاستِ ملی (~۱۰۰k مدرسه؛ bench واقعیِ 2026-11-29: ‏Execution 24.2ms، 1510 buffer، «Rows Removed by Filter: 10000» در هر فراخوانی ⇒ Index Scan بدونِ فیلتر). درونِ مهاجرت تراکنشی (`BEGIN…COMMIT`)؛ اعمالِ تولیدی با `CONCURRENTLY` و `IF NOT EXISTS` مشترک ثبتِ شواهد شد (W9) | قابلیتِ جدید (W9 — باقی‌ماندهٔ O(n) مسیرهایِ گران‌ق) |
+| ۰۳۲ | `032_users_phone_auth_id.sql` / `.down` | ایندکسِ ترکیبیِ مسیرِ auth — `(right(regexp_replace(phone,'[\s\-()]','','g'),10), id)`: هم فیلترِ tail-10 و هم tie-break «ORDER BY id LIMIT 1» از یک ایندکس سرو می‌شود؛ بدونِ آن planner روی PK پیمایشِ خطی می‌کند (61k کاربر: ‏34ms ⇒ 0.043ms — EXPLAIN واقعیِ 2026-11-29 روی payesh_demo). فایل بدونِ تراکنشِ داخلی — ledger روی پایگاهِ نو خودش `BEGIN…COMMIT` می‌پیچد (شکلِ ۲ سیاستِ `MS-TX`)؛ اجرای تولیدی با `CONCURRENTLY` ثبتِ شواهد شد (W9) | قابلیتِ جدید (W9 — ایندکسِ مسیرهایِ O(n)) |
+| ۰۳۳ | `033_wave3_indexes_concurrently.sql` / `.down` | سه ایندکسِ keysetِ موج‌۳ روی users/classes با `CREATE INDEX CONCURRENTLY` — **استثنای ثبت‌شدهٔ no-tx**: بیرونِ تراکنشِ ledger اجرا می‌شود (داخلِ تراکنش SQLSTATE 25001؛ ledger جمله‌به‌جمله و ledger-row در تراکنشِ جدا). چهار ایندکسِ partitioned (attendance/grades) با مسیرِ عادیِ 007 (CONCURRENTLY روی والدِ partitioned پشتیبانی نمی‌شود — اثباتِ واقعیِ 2026-11-29). شواهدِ اجرایِ واقعی روی payesh_demo زنده (:8899، 61,040 سطر: ‏34.36ms ⇒ 0.043ms)؛ health در تمامِ بازسازی 200. رفعِ قرمزیِ CI: `tools/migrate-ledger.js` حالا مهاجرت‌های CONCURRENTLY را در هر دو مسیرِ psql/pg بیرونِ تراکنش اجرا می‌کند (W3/W9) | قابلیتِ جدید (W3/W9 — keyset indexes) |
 
-> مهاجرت بعدی شمارهٔ `031` را می‌گیرد. هر مهاجرتِ تازه باید همین ردیف را به جدول اضافه کند — مالک: نویسندهٔ مهاجرت.
+> مهاجرت بعدی شمارهٔ `034` را می‌گیرد. هر مهاجرتِ تازه باید همین ردیف را به جدول اضافه کند — مالک: نویسندهٔ مهاجرت.
 
 ---
 
@@ -334,3 +337,4 @@ $ node tools/migrate-helper.js --next
 | ۲.۱.۲ | ۲۰۲۶-۰۹-۱۲ | ردیفِ ۰۰۹ به‌روزِ دوم (کپیِ chunk-commitِ قابلِ ازسرگیری؛ FK قبل از کپی؛ مانورِ ۲۵M؛ partitioning ۶۱/۶۱) |
 | ۲.۱.۳ | ۲۰۲۶-۰۹-۱۲ | ردیفِ ۰۰۹ به‌روزِ سوم (کچ‌آپ با پیشیکیتِ `chg_id > :w0` به‌صورتِ ثابتِ زمانِ پلان با `\gset`؛ پنجرهٔ swap در ۲۵M: ‏~۳۶s → ۰.۱۱۵s/۱.۱۴s؛ گاردِ `*_recovered` در down؛ partitioning ۶۲/۶۲) · §۵ ردیفِ «جایگزینی/پارتیشنِ جدولِ بزرگ» · §۷.۱ بندِ ثابتِ زمانِ پلان |
 | ۲.۲.۰ | ۲۰۲۶-۱۰-۱۹ | §۸ از روی درختِ جاری دوباره‌شماری شد: ۲۶ مهاجرتِ forward از ۰۰۱ تا ۰۲۶؛ این شمار، وجودِ فایل‌ها را نشان می‌دهد و به‌تنهایی وضعیتِ اعمال روی هیچ محیطی را اثبات نمی‌کند. |
+| ۲.۳.۰ | ۲۰۲۶-۱۱-۲۹ | ردیف‌های ۰۳۱–۰۳۳ به §۸ اضافه شد · سیاستِ سه‌شکلیِ تراکنش در `MS-TX` و `tools/migrate-helper.js` (خودتراکنش / پیچِ ledger / استثنای no-tx برای `CREATE INDEX CONCURRENTLY`) · `tools/migrate-ledger.js` مهاجرت‌های CONCURRENTLY را در هر دو مسیرِ psql و pg-client بیرونِ تراکنش اجرا می‌کند — رفعِ قرمزیِ CI (25001 روی زنجیرهٔ پایگاهِ نو) · بخشِ برگشتِ ۰۳۲/۰۳۳ تراکنشی شد |

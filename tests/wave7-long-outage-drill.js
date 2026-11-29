@@ -160,6 +160,23 @@ function restartRedisMaster() {
 
 (async () => {
   console.log('\nwave7-long-outage-drill — مانور قطعی طولانی e2e (سرور/PG/Redis واقعی)\n');
+  /* ── گیتِ REAL: بدونِ زیرساختِ ایستگاهِ شواهد اجرا نکن (NOT RUN ≠ PASS) ──
+     مانور به PG دموی زندهٔ :15434 و Redis واقعی روی REDIS_URL نیاز دارد.
+     بدونِ آن‌ها «NOT RUN» و خروجیِ ۲ — هرگز سبزِ جعلی نیست. */
+  const net = require('net');
+  const redisPort = Number((REDIS_URL.match(/:(\d+)(?=\/|$)/) || [])[1] || 16379);
+  const probe = (port) => new Promise((res) => {
+    const s = net.connect({ host: '127.0.0.1', port, timeout: 1500 }, () => { s.destroy(); res(true); });
+    s.on('timeout', () => { s.destroy(); res(false); });
+    s.on('error', () => res(false));
+  });
+  const pgUp = await probe(15434);
+  const redisUp = await probe(redisPort);
+  if (!pgUp || !redisUp) {
+    console.error('NOT RUN — زیرساختِ مانور در دسترس نیست: PG:15434=' + (pgUp ? 'up' : 'down') +
+      ' Redis:' + redisPort + '=' + (redisUp ? 'up' : 'down') + ' — اثباتِ REAL روی ایستگاهِ شواهد اجرا می‌شود');
+    process.exit(2);
+  }
   const { Pool } = require('pg');
   const pool = new Pool({ connectionString: PG, max: 3 });
   const q = (sql, p) => pool.query(sql, p);

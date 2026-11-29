@@ -92,8 +92,15 @@ function check() {
     const body = fs.readFileSync(path.join(MIG, f), 'utf8')
       .split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
     const problems = [];
-    if (!/BEGIN;/.test(body)) problems.push('BEGIN;');
-    if (!/COMMIT;/.test(body)) problems.push('COMMIT;');
+    /* سیاستِ تراکنش — هم‌سو با tests/migration-sequence.js (سه شکلِ مجاز):
+       خودتراکنش (BEGIN;…COMMIT;) · بی‌تراکنش‌کُنترل (ledger خودش می‌پیچد) ·
+       استثنای ثبت‌شدهٔ CREATE INDEX CONCURRENTLY (بیرونِ تراکنش، جمله‌به‌جمله).
+       تنها حالتِ قرمز: تراکنشِ ناقص/مخلوط. */
+    const concurrent = /CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY/i.test(body);
+    const hasBegin = /\bBEGIN\s*;/i.test(body);
+    const hasCommit = /\bCOMMIT\s*;/i.test(body);
+    if (concurrent && (hasBegin || hasCommit)) problems.push('CONCURRENTLY همراهِ تراکنشِ داخلی — مجاز نیست (25001)');
+    if (!concurrent && hasBegin !== hasCommit) problems.push(hasBegin ? 'COMMIT;' : 'BEGIN;');
     if (/\bDROP\s+TABLE\b/i.test(body)) problems.push('DROP TABLE (انقباض باید جدا باشد)');
     for (const b of (body.match(/DO\s+\$\$[\s\S]*?\$\$\s*;/gi) || [])) {
       if (!/\bIF\s+(NOT\s+)?EXISTS\b/i.test(b)) { problems.push('بلوکِ DO بدونِ بررسیِ وجود'); break; }
@@ -137,10 +144,11 @@ function scaffold(rawName) {
 --
 -- قرارداد (docs/MIGRATION_GUIDE.md §۱ و §۷.۱):
 --   • توان‌پذیر: هر DDL با IF [NOT] EXISTS
---   • تراکنشی: BEGIN; … COMMIT;
+--   • تراکنشی: BEGIN; … COMMIT;  (یا بی‌تراکنش‌کُنترل — ledger خودش می‌پیچد)
 --   • بدونِ DROP TABLE — انقباض باید مهاجرتِ جدا باشد
---   • CREATE INDEX CONCURRENTLY داخلِ تراکنش ممکن نیست؛ روی تولید
---     دستی با CONCURRENTLY اعمال کنید
+--   • CREATE INDEX CONCURRENTLY فقط به‌صورتِ مهاجرتِ بدونِ تراکنش (بدونِ
+--     BEGIN;/COMMIT;) — ledger آن را جمله‌به‌جمله بیرونِ تراکنش اجرا می‌کند
+--     (داخلِ تراکنش SQLSTATE 25001 می‌دهد)
 -- ═══════════════════════════════════════════════════════════════
 BEGIN;
 

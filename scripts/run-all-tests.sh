@@ -388,6 +388,9 @@ run_one() {
   elif [ $code -eq 0 ]; then
     echo "GREEN $name ($((end-start))s)" >> $OUT
     echo "[suite] GREEN $name ($((end-start))s)"
+  elif [ $code -eq 2 ]; then
+    echo "SKIP  $name ($((end-start))s) :: NOT RUN — infra/preconditions absent (honest skip, never fake green)" >> $OUT
+    echo "[suite] SKIP $name (NOT RUN — exit 2)"
   else
     echo "RED   $name ($((end-start))s) :: $last" >> $OUT
     echo "[suite] RED $name ($((end-start))s) :: $last"
@@ -425,6 +428,9 @@ run_copy() {
   elif [ $code -eq 0 ]; then
     echo "GREEN $name ($((end-start))s)" >> $OUT
     echo "[suite] GREEN $name ($((end-start))s)"
+  elif [ $code -eq 2 ]; then
+    echo "SKIP  $name ($((end-start))s) :: NOT RUN — infra/preconditions absent (honest skip, never fake green)" >> $OUT
+    echo "[suite] SKIP $name (NOT RUN — exit 2)"
   else
     echo "RED   $name ($((end-start))s) :: $last" >> $OUT
     echo "[suite] RED $name ($((end-start))s) :: $last"
@@ -523,6 +529,9 @@ run_live_one() {
   elif [ $code -eq 0 ]; then
     echo "GREEN $name ($((end-start))s)" >> $OUT
     echo "[suite] GREEN $name ($((end-start))s)"
+  elif [ $code -eq 2 ]; then
+    echo "SKIP  $name ($((end-start))s) :: NOT RUN — infra/preconditions absent (honest skip, never fake green)" >> $OUT
+    echo "[suite] SKIP $name (NOT RUN — exit 2)"
   else
     echo "RED   $name ($((end-start))s) :: $last" >> $OUT
     echo "[suite] RED $name ($((end-start))s) :: $last"
@@ -565,11 +574,12 @@ node server/seed.js >/dev/null 2>&1 || true
 
 GREEN=$(grep -c '^GREEN' $OUT)
 RED=$(grep -c '^RED' $OUT)
-echo "=== TOTAL: green=$GREEN red=$RED" >> $OUT
+SKIP=$(grep -c '^SKIP' $OUT || true)
+echo "=== TOTAL: green=$GREEN red=$RED skip=$SKIP" >> $OUT
 grep '^RED' $OUT | awk '{print $2}' | sed 's/^/=== RED: /' >> $OUT
 echo "=== elapsed: $(( $(date +%s) - START ))s" >> $OUT
 echo "DONE" >> $OUT
-echo "=== TOTAL: green=$GREEN red=$RED (elapsed: $(( $(date +%s) - START ))s)"
+echo "=== TOTAL: green=$GREEN red=$RED skip=$SKIP (elapsed: $(( $(date +%s) - START ))s)"
 grep '^RED' $OUT | sed 's/^/=== RED: /'
 if [ "$GREEN" -eq 0 ]; then
   echo "=== FATAL: green=0 — no suites executed; refusing to report green ===" >&2

@@ -1,0 +1,73 @@
+════════════════════════════════════════════════════════════════════
+M15-01 / REQUEST #10 — CI GREEN RESTORATION EVIDENCE — 2026-11-29
+════════════════════════════════════════════════════════════════════
+(۱) تشخیص از لاگ‌های GitHub Actions (run 46317614472 روی fede5fbb و ران‌های
+    04e8bba9→850eebc4): هر ۸ گامِ شکسته به یک ریشه می‌رسند —
+    `tools/migrate-ledger.js up` روی پایگاهِ نو در migration
+    033_wave3_indexes_concurrently.sql با SQLSTATE 25001
+    (PreventInTransactionBlock) می‌میرد: ledger مهاجرت‌های
+    CREATE INDEX CONCURRENTLY را داخل BEGIN…COMMIT می‌پیچد.
+    ران‌های سبزِ تاریخی (52fead1b، 8d560e6f) درختیِ پیش از 3ad54040
+    (زایندهٔ 033) بودند — merge-base تایید شد.
+    علت‌های دوم (فرسوده، مستقل): migration-sequence/migrate-helper:
+    سطرهای §۸ راهنما برای 031/032/033 نبود؛ docs-consistency:
+    DOCS_INDEX/RELEASE_NOTES بازهٔ کهنه؛ n21: server/schema.sql از
+    generator منحرف بود (pinهای W9 در 735c15c3 بدون --write-schema).
+
+(۲) بازتولیدِ REAL قرمز (PG 17.11 زندهٔ محلی، مسیرِ psql مثل CI، ledger
+    پیش از فیکس با git stash):
+    DATABASE_URL=…15445/payesh_red node tools/migrate-ledger.js up
+    ⇒ exit=1
+      MIGRATION_EXECUTION_FAILED: Error in migration
+      033_wave3_indexes_concurrently.sql: CREATE INDEX CONCURRENTLY
+      cannot run inside a transaction block
+      code: '25001'
+    — عیناً همان خطای CI.
+
+(۳) فیکس‌ها:
+    • tools/migrate-ledger.js: hasConcurrentIndexDdl() (SQL بی‌کامنت)؛
+      مسیرِ psql مهاجرتِ CONCURRENTLY را بدونِ BEGIN/COMMIT اجرا می‌کند
+      (ledger-row در تراکنشِ جدا)؛ مسیرِ pg-client آن را در شاخهٔ
+      جمله‌به‌جمله می‌فرستد — هر دو مسیر.
+    • tests/migration-sequence.js: سیاستِ سه‌شکلیِ تراکنش (خودتراکنش /
+      پیچِ ledger / استثنای ثبت‌شدهٔ CONCURRENTY) به‌جای دو چکِ
+      BEGIN/COMMITِ خام — روی SQLِ اجرایی (بی‌کامنت).
+    • tools/migrate-helper.js: همان سیاست در --check + متنِ قالب.
+    • migrations/032.down + 033.down: BEGIN/COMMIT (فایل‌های برگشت
+      checksum ندارند؛ forwardها دست‌نخورده — checksumِ demo زنده).
+    • docs/MIGRATION_GUIDE.md: ردیف‌های §۸ ۰۳۱–۰۳۳، بازهٔ ۰۰۱–۰۳۳،
+      شمارهٔ بعدی 034، چک‌لیستِ §۹ (استثنای no-tx)، نسخهٔ ۲.۳.۰.
+    • docs/DOCS_INDEX.md + docs/RELEASE_NOTES.md: بازهٔ ۰۰۱–۰۳۳.
+    • server/schema.sql: بازتولید با --write-schema (pinهای W9:
+      assoc_minutes.archived/hw_submissions.graded_by/size → VARCHAR(255)).
+
+(۴) اثباتِ سبز روی پایگاهِ نو (هر دو مسیر):
+    • مسیرِ psql:  Applied 33 migration(s) — exit=0؛ ledger rows=33؛
+      ایندکس‌های CONCURRENTLY ساخته شدند؛ down ⇒ 32 ردیف و ایندکس drop؛
+      up دوباره ⇒ 33 (idempotency).
+    • مسیرِ pg-client (psql موقتاً حذف شد): Applied 33 migration(s) —
+      exit=0؛ هر سه ایندکسِ CONCURRENTLY موجود.
+
+(۵) نگهبان‌های استاتیک پس از فیکس: migrate-helper --check سبز (بعدی:
+    034)؛ migration-sequence 18/18؛ docs-consistency 22/22؛
+    n21-schema-drift 5/5؛ n14 4/4.
+
+(۶) مانورِ W7 — REAL روی زیرساختِ زندهٔ بازسازی‌شده (payesh_demo:
+    migrate-to-pg --execute سپس ledger 33/33؛ Redis 16379 مستقل):
+    wave7-long-outage-drill: 26 ✅ · 0 ❌ — outage_ms=90042
+    (قطعیِ ≥۹۰ ثانیهٔ ساعتِ دیوار، restart در میانه، OCC حفظ‌شده،
+    Redis-down fail-closed 503/401، uid روی idempotency).
+    گاردِ جدیدِ سرِ سوئیت: بدونِ PG:15434/Redis ⇒ «NOT RUN» exit 2.
+
+(۷) رانر (scripts/run-all-tests.sh): bucketِ «SKIP» برای exit 2 در
+    run_one/run_copy/run_live_one + شمارِ skip در TOTAL — پیاده‌سازیِ
+    قراردادِ «self-skip with a loud NOT-RUN» (کامنتِ §۸۰ همان فایل و
+    سربرگِ wave11-cache-budgets/tenancy-strict)؛ قرمزِ جعلیِ CI برای
+    سوئیت‌های وابسته به زیرساختِ ایستگاه (drill/wave11-budgets) رفع —
+    «SKIP» صریح در گزارش، نه سبزِ جعلی.
+
+(۸) رگرسیون‌ها پس از فیکس (زیرساختِ زندهٔ همان‌جا):
+    wave11-cache-budgets 21/21 · wave11-cache 35/35 · wave8-outbox 17/17 ·
+    wave3-tenancy-strict 8/8 (DATABASE_URL=payesh_demo زنده + Redis master) ·
+    run.js 39/39 · api 32/32 · smoke 547/547 · secret-scan 13/13 ·
+    config-audit exit0 · docs-stats freeze-check exit0 (692=659+33).
