@@ -1,4 +1,4 @@
-# M15-01-EVIDENCE name=legacy_reval_neg ts=2026-11-29T11:06:55.170Z exit=0 runtime=node:v20.20.2,os:linux,arch:x64 command="node tests/legacy-reval-negative.test.js"
+# M15-01-EVIDENCE name=legacy_reval_neg ts=2026-11-29T11:19:28.863Z exit=0 runtime=node:v20.20.2,os:linux,arch:x64 command="node tests/legacy-reval-negative.test.js"
 ==== legacy-reval-negative.test.js — harness mutation matrix ====
 ✅ P1 control run executed (harness output parsed) — checks parsed=29
 ✅ P1a A-28 DOCS-OK in control — DOCS-OK
