@@ -1,4 +1,4 @@
-# M15-01-EVIDENCE name=focused ts=2026-11-29T06:10:54.139Z exit=0 runtime=node:v20.20.2,os:linux,arch:x64 command="node tests/m15-01-registry-strict-verification.test.js"
+# M15-01-EVIDENCE name=focused ts=2026-11-29T08:50:56.762Z exit=0 runtime=node:v20.20.2,os:linux,arch:x64 command="node tests/m15-01-registry-strict-verification.test.js"
 ==== M15-01 REGISTRY & STRICT VERIFICATION — ACCEPTANCE PROPERTIES ====
   OK   P1 stale/foreign-SHA evidence is rejected — exit=0
        ↳ forged evidence head_sha, registry head_bound mismatch, artifact edited after the commit, artifact never committed
