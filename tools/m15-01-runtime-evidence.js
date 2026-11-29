@@ -473,6 +473,50 @@ const API_RESOURCE_LIMIT = Object.freeze({ nano_cpus: 1000000000, memory_bytes: 
 const LOAD_RESOURCE_LIMIT = Object.freeze({ nano_cpus: 500000000, memory_bytes: 536870912, pids_limit: 64, network_mode: 'host' });
 const DB_RESOURCE_LIMIT = Object.freeze({ nano_cpus: 500000000, memory_bytes: 1073741824, pids_limit: 128 });
 
+/* RCA helper: when a run-owned container dies or a stage fails, the container's
+   own stdout/stderr is the only truthful witness. `docker logs` + `docker
+   inspect .State` capture the reason into the run artifact and the step log —
+   without it, exit_code=1 alone is undiagnosable (observed 2026-11-29: two
+   boot failures and a 429 route failure were each invisible until this
+   capture existed; the ABAC root cause itself was found through it). */
+function captureContainerDiagnostics(name, phase, artifactDir) {
+  const lines = ['==== container diagnostics — ' + phase + ' @ ' + new Date().toISOString() + ' ===='];
+  try {
+    const stateJson = execFileSync('docker', ['inspect', '--format={{json .State}}', name], {
+      cwd: ROOT, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe']
+    }).trim();
+    lines.push('docker inspect .State: ' + stateJson);
+    try { const st = JSON.parse(stateJson); if (st && st.OOMKilled) lines.push('OOMKilled: true'); } catch (_) {/* intentional no-op */}
+  } catch (e) { lines.push('docker inspect failed: ' + ((e && e.message) || e)); }
+  try {
+    /* spawnSync (not execFileSync): a crashed container writes its stack to
+       stderr; `docker logs` itself exits 0 and emits stderr on ITS stderr —
+       execFileSync would drop it (first capture run lost the crash stack,
+       2026-11-29). Merge both streams. */
+    const r = spawnSync('docker', ['logs', '--tail', '500', name], {
+      cwd: ROOT, encoding: 'utf8', timeout: 15000
+    });
+    const combined = String((r.stdout || '') + (r.stderr || '')).replace(/\s+$/, '');
+    lines.push('---- container stdout+stderr (tail 500' + (combined ? '' : ' — EMPTY: process died before any output') + ') ----');
+    if (combined) lines.push(combined);
+  } catch (e) {
+    const err = e || {};
+    lines.push('docker logs exit status: ' + String(err.status == null ? '?' : err.status));
+    if (err.stdout) { lines.push('---- container stdout (tail 500) ----'); lines.push(String(err.stdout).replace(/\s+$/, '')); }
+    if (err.stderr) { lines.push('---- container stderr (tail 500) ----'); lines.push(String(err.stderr).replace(/\s+$/, '')); }
+  }
+  const text = lines.join('\n') + '\n';
+  try { console.error('##[group]container diagnostics (' + phase + ')'); console.error(text); console.error('##[endgroup]'); } catch (_) {/* intentional no-op */}
+  try {
+    if (artifactDir) {
+      fs.mkdirSync(artifactDir, { recursive: true });
+      const stamp = String(phase).replace(/[^a-z0-9._-]+/gi, '_').slice(0, 48);
+      fs.writeFileSync(path.join(artifactDir, 'container-diagnostics-' + stamp + '.log'), text, { encoding: 'utf8', mode: 0o600 });
+    }
+  } catch (_) {/* intentional no-op */}
+  return text;
+}
+
 function startApiContainer(cfg, name, overrides, runtimeState) {
   if (containerExists(name)) throw new Error('api_container_name_already_exists:' + name);
   const args = ['run', '--detach', '--name', name, '--label', RUN_LABEL_KEY + '=' + cfg.run_instance,
@@ -492,52 +536,10 @@ function startApiContainer(cfg, name, overrides, runtimeState) {
 async function waitForApiReady(name, base, timeoutMs, artifactDir) {
   const end = Date.now() + (timeoutMs || 120000);
   let lastStatus = null;
-  /* RCA helper: when the API container dies before readiness (or readiness
-     times out), the container's own stdout/stderr is the only truthful
-     witness. Docker deletes nothing here (container still exists, restart=no),
-     so `docker logs` + `docker inspect .State` capture the crash reason into
-     the run artifact and the step log — without it, exit_code=1 alone is
-     undiagnosable (observed 2026-11-29: api_container_exited_before_readiness
-     with zero container output anywhere). */
-  function captureContainerDiagnostics(phase) {
-    const lines = ['==== API container boot diagnostics — ' + phase + ' @ ' + new Date().toISOString() + ' ===='];
-    try {
-      const stateJson = execFileSync('docker', ['inspect', '--format={{json .State}}', name], {
-        cwd: ROOT, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe']
-      }).trim();
-      lines.push('docker inspect .State: ' + stateJson);
-      try { const st = JSON.parse(stateJson); if (st && st.OOMKilled) lines.push('OOMKilled: true'); } catch (_) {/* intentional no-op */}
-    } catch (e) { lines.push('docker inspect failed: ' + ((e && e.message) || e)); }
-    try {
-      /* spawnSync (not execFileSync): a crashed container writes its stack to
-         stderr; `docker logs` itself exits 0 and emits stderr on ITS stderr —
-         execFileSync would drop it (first capture run lost the crash stack,
-         2026-11-29). Merge both streams. */
-      const r = spawnSync('docker', ['logs', '--tail', '500', name], {
-        cwd: ROOT, encoding: 'utf8', timeout: 15000
-      });
-      const combined = String((r.stdout || '') + (r.stderr || '')).replace(/\s+$/, '');
-      lines.push('---- container stdout+stderr (tail 500' + (combined ? '' : ' — EMPTY: process died before any output') + ') ----');
-      if (combined) lines.push(combined);
-    } catch (e) {
-      const err = e || {};
-      lines.push('docker logs exit status: ' + String(err.status == null ? '?' : err.status));
-      if (err.stdout) { lines.push('---- container stdout (tail 500) ----'); lines.push(String(err.stdout).replace(/\s+$/, '')); }
-      if (err.stderr) { lines.push('---- container stderr (tail 500) ----'); lines.push(String(err.stderr).replace(/\s+$/, '')); }
-    }
-    const text = lines.join('\n') + '\n';
-    try { console.error('##[group]api container diagnostics (' + phase + ')'); console.error(text); console.error('##[endgroup]'); } catch (_) {/* intentional no-op */}
-    try {
-      if (artifactDir) {
-        fs.mkdirSync(artifactDir, { recursive: true });
-        fs.writeFileSync(path.join(artifactDir, 'api-container-boot-diagnostics.log'), text, { encoding: 'utf8', mode: 0o600 });
-      }
-    } catch (_) {/* intentional no-op */}
-  }
   while (Date.now() < end) {
     const state = containerSummary(name);
     if (!state.running) {
-      captureContainerDiagnostics('exited_before_readiness exit_code=' + state.exit_code);
+      captureContainerDiagnostics(name, 'api_exited_before_readiness exit_code=' + state.exit_code, artifactDir);
       throw new Error('api_container_exited_before_readiness:' + state.exit_code);
     }
     try {
@@ -587,7 +589,7 @@ async function waitForApiReady(name, base, timeoutMs, artifactDir) {
     }
     await sleep(500);
   }
-  captureContainerDiagnostics('readiness_timeout last_status=' + String(lastStatus || 'no_response'));
+  captureContainerDiagnostics(name, 'api_readiness_timeout last_status=' + String(lastStatus || 'no_response'), artifactDir);
   throw new Error('api_readiness_timeout:' + String(lastStatus || 'no_response').slice(0, 60));
 }
 
@@ -607,7 +609,19 @@ function measureRouteInContainer(cfg, route, cookie, seconds, concurrency, index
     cookie,
     route: { path: route.path, template: route.template },
     seconds,
-    concurrency
+    concurrency,
+    /* A-35 per-tenant sliding-window limiter (server/index.js:1446) defaults to
+       600 req/60s per tenant across ALL /api/v1/* routes — a production control
+       this harness must respect, not disable or override. Four of the five
+       measured routes live under that one tenant bucket and the whole run
+       finishes inside a single 60s window, so every measured run is budgeted
+       (120 for /api/v1/* ≈ 480 total + warmups/boundary/preflight probes ≈ 500
+       < 600; 200 for /api/auth/me which sits outside the limiter). RCA
+       2026-11-29: an unpaced run crossed the budget and the fail-closed
+       generator killed the evidence run on two 429s at requests 595-596. The
+       limiter stays fully active with its production default; per-request
+       latency percentiles remain real measurements. */
+    max_requests: String(route.path).startsWith('/api/v1/') ? 120 : 200
   };
   fs.writeFileSync(specPath, JSON.stringify(spec) + '\n', { mode: 0o600 });
   fs.chmodSync(specPath, 0o600);
@@ -616,6 +630,22 @@ function measureRouteInContainer(cfg, route, cookie, seconds, concurrency, index
   runtimeState.loadContainers.add(name);
   let cleanupOwnershipError = null;
   let routeSummary = null;
+  const artifactDir = path.dirname(cfg.artifact_path);
+  function captureRouteFailureDiagnostics(phase) {
+    try {
+      const apiLogs = captureContainerDiagnostics(cfg.api_container, 'route_failure_api_logs ' + phase, null);
+      const loadLogs = captureContainerDiagnostics(name, 'route_failure_load_generator ' + phase, null);
+      let resultSnapshot = '';
+      try { resultSnapshot = fs.readFileSync(resultPath, 'utf8'); } catch (_) { resultSnapshot = '(result.json unavailable)'; }
+      const text = apiLogs + '\n' + loadLogs + '\n---- route result.json ----\n' + resultSnapshot + '\n';
+      console.error('##[group]route failure diagnostics — ' + phase); console.error(text); console.error('##[endgroup]');
+      try {
+        fs.mkdirSync(artifactDir, { recursive: true });
+        const stamp = String(phase).replace(/[^a-z0-9._-]+/gi, '_').slice(0, 48);
+        fs.writeFileSync(path.join(artifactDir, 'route-failure-diagnostics-' + stamp + '.log'), text, { encoding: 'utf8', mode: 0o600 });
+      } catch (_) {/* intentional no-op */}
+    } catch (_) {/* diagnostics must never mask the primary failure */}
+  }
   try {
     const uid = typeof process.getuid === 'function' ? process.getuid() : 1000;
     const gid = typeof process.getgid === 'function' ? process.getgid() : 1000;
@@ -635,9 +665,15 @@ function measureRouteInContainer(cfg, route, cookie, seconds, concurrency, index
     assertResourceLimits(info, LOAD_RESOURCE_LIMIT, name);
     if (info.run_instance !== cfg.run_instance) throw new Error('route_generator_container_run_ownership_mismatch');
     if (info.user !== uid + ':' + gid) throw new Error('route_generator_user_identity_mismatch');
-    if (info.running || info.exit_code !== 0) throw new Error('route_generator_container_failed:' + info.exit_code);
+    if (info.running || info.exit_code !== 0) {
+      captureRouteFailureDiagnostics('route_generator_container_failed exit=' + info.exit_code);
+      throw new Error('route_generator_container_failed:' + info.exit_code);
+    }
     const raw = JSON.parse(fs.readFileSync(resultPath, 'utf8'));
     if (raw.route_template !== route.template || Number(raw.failures) !== 0 || Number(raw.requests) < 1) {
+      captureRouteFailureDiagnostics('route_generator_result_invalid failures=' + String(raw.failures)
+        + ' status_counts=' + JSON.stringify(raw.status_counts || {})
+        + ' error_counts=' + JSON.stringify(raw.error_counts || {}));
       throw new Error('route_generator_result_invalid:' + route.template);
     }
     execFileSync('docker', ['rm', name], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], timeout: 10000 });

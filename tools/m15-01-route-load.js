@@ -31,6 +31,16 @@ async function runRoute(spec) {
   }
   const seconds = Math.max(2, Math.min(20, Number(spec.seconds) || 5));
   const concurrency = Math.max(1, Math.min(8, Number(spec.concurrency) || 2));
+  /* Optional per-run request budget. The A-35 per-tenant sliding-window
+     limiter on /api/v1/* (server/index.js:1446, default 600 req/60s) is a
+     production control this harness must respect, not disable: an unpaced
+     microbenchmark crosses the tenant budget mid-run and the fail-closed
+     generator (failures!=0 → exit 1) kills the whole evidence run on the
+     resulting 429s (observed 2026-11-29: 2×429 at requests 595-596). The tool
+     therefore budgets every measured run under the limiter, keeping the
+     limiter active and untouched while the latency percentiles stay real
+     per-request measurements. */
+  const maxRequests = Number(spec.max_requests) > 0 ? Math.floor(Number(spec.max_requests)) : 0;
   const samples = [];
   const statusCounts = Object.create(null);
   const errorCounts = Object.create(null);
@@ -39,7 +49,8 @@ async function runRoute(spec) {
   let stop = false;
 
   async function worker() {
-    while (!stop && performance.now() < deadline && samples.length < 5000) {
+    while (!stop && performance.now() < deadline && samples.length < 5000
+           && (!maxRequests || samples.length < maxRequests)) {
       const requestStarted = performance.now();
       try {
         const result = await readRequest(spec, url);
@@ -77,7 +88,9 @@ async function runRoute(spec) {
     bytes_total: samples.reduce((total, sample) => total + sample.bytes, 0),
     status_counts: statusCounts,
     error_counts: errorCounts,
-    concurrency
+    concurrency,
+    max_requests: maxRequests || null,
+    budget_trimmed: !!(maxRequests && samples.length >= maxRequests)
   };
 }
 
