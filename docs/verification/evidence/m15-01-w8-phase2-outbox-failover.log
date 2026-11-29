@@ -1,0 +1,13 @@
+✅ رویداد pending «بازماندهٔ کرش» در PG درج شد (id=1)
+✅ سرور بعد از «کرش» restart شد — 
+✅ pending پس از restart replay و processed شد (worker از PG) — status=processed
+✅ ورود superadmin — send=200 demo=465963 lg=200 body={"ok":true,"user":{"id":1,"full_name":"مدیر کل سامانه","role":"superadmin","school_id":null,"phone_masked":"9125****08"}}
+✅ ایجاد class واقعی — 201
+✅ حذف class واقعی (مسیر outbox تراکنشی) — 200
+✅ رویدادِ API مسیرِ delete → server_outbox → processed — {"id":"3","status":"processed"}
+   DLQ_RES:{"ok":true,"id":"4","status":"dead_letter"}
+✅ moveToDlq با idِ خام کار کرد (event object یا id)
+✅ ردیفِ واقعی در server_outbox_dlq ثبت شد — {"outbox_id":"4","type":"classes.deleted","error_message":"poison: directive B3 acceptance"}
+✅ ردیفِ مبدأ dead_letter شد — dead_letter
+
+════ PHASE2 OUTBOX FAILOVER: 10/10 ════

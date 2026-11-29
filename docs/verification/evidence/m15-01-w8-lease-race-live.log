@@ -1,0 +1,14 @@
+
+=== Runtime Reliability — Live Lease Fencing ===
+  PASS P1 normal claim/complete
+  PASS P1 long-running handler completes when it still owns lease
+  PASS P2 lease expiration permits reclaim
+  PASS P2 crash/restart recovery reclaims stale processing
+  PASS P3 stale worker completion cannot overwrite newer owner
+  PASS P3 failure during final transition is atomic DLQ + terminal state
+  PASS P4 concurrent workers claim disjoint rows
+  PASS P4 processed event is not replayed on subsequent worker tick
+  PASS P5 existing retry/recovery behavior remains intact
+  PASS P5 DLQ replay is idempotent and remains terminal
+
+LIVE LEASE VERIFICATION: 10/10 PASS
