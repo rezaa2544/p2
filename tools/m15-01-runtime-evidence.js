@@ -1439,7 +1439,22 @@ async function run() {
     report.database.version = String(pgInfo.rows[0].version).split(' ').slice(0, 2).join(' ');
     const migrationInfo = await pool.query('SELECT count(*)::int AS count, max(version) AS latest FROM schema_migrations');
     report.database.migrations = { applied: Number(migrationInfo.rows[0].count), latest: String(migrationInfo.rows[0].latest || '') };
-    if (report.database.migrations.applied < 26 || report.database.migrations.latest !== '026') throw new Error('current_migration_ledger_incomplete');
+    /* M15-01 RCA (2026-11-29, CI run 46201080484): the floor was hard-coded to
+       26/026 and went stale the moment migrations 027..030 shipped — the ledger
+       gate then failed every healthy run with current_migration_ledger_incomplete
+       (12+ consecutive red runs since 2026-11-27, none of them a real infra fault).
+       The gate's intent is "the ledger contains EVERY shipped up-migration", so the
+       expectation is now derived from migrations/ itself instead of a pinned number:
+       adding 031+ keeps the gate honest (applied must cover all shipped files). */
+    const shippedUpMigrations = fs.readdirSync(path.join(__dirname, '..', 'migrations'))
+      .filter((f) => /^\d{3}_.*\.sql$/.test(f) && !f.endsWith('.down.sql'))
+      .sort();
+    const expectedLatestMigration = shippedUpMigrations.length
+      ? shippedUpMigrations[shippedUpMigrations.length - 1].slice(0, 3)
+      : '';
+    if (!shippedUpMigrations.length
+        || report.database.migrations.applied < shippedUpMigrations.length
+        || report.database.migrations.latest !== expectedLatestMigration) throw new Error('current_migration_ledger_incomplete');
 
     const databaseResources = containerSummary(cfg.database_container);
     if (!databaseResources.running || databaseResources.run_instance !== cfg.run_instance
