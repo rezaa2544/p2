@@ -1,4 +1,4 @@
-# M15-01-EVIDENCE name=negative ts=2026-11-29T05:54:22.002Z exit=0 runtime=node:v20.20.2,os:linux,arch:x64 command="node tests/strict-verification-gate.negative.test.js"
+# M15-01-EVIDENCE name=negative ts=2026-11-29T06:10:59.439Z exit=0 runtime=node:v20.20.2,os:linux,arch:x64 command="node tests/strict-verification-gate.negative.test.js"
 ==== A-30 V-01..V-12 NEGATIVE GATE FIXTURES ====
   OK   V-01 rejected (registry with zero items) — exit=1
   OK   V-01b rejected (registry without items key) — exit=1
