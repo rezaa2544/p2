@@ -83,7 +83,11 @@ function saveDb(db) {
     throw new Error('PUB-01: ' + offenders.length + ' generated user record(s) carry a `password` field — the product has no password concept; refusing to write a store with a universal credential');
   }
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tmp = OUT + '.tmp';
+  /* CI-FLAKE (run 46227015481): two concurrent seed.js runs in the SAME dir
+     shared OUT.tmp — writer B truncated it mid-write of writer A, and A's
+     renameSync published a torn >1MB file (readers saw invalid JSON).
+     Per-pid tmp ⇒ every rename publishes a complete document, always. */
+  const tmp = OUT + '.tmp-' + process.pid;
   /* Wave 24 (KPI-3): قالبِ ASCII-escaped — پارسِ بوتِ سرور سریع‌تر */
   fs.writeFileSync(tmp, require('./json-fast').stringifyAscii(db), { encoding: 'utf8', mode: 0o600 }); /* PII — owner-only (S-73-3) */
   fs.renameSync(tmp, OUT);

@@ -303,7 +303,12 @@ ALL=$(echo "$ALL_RAW" | grep -vxFf <(echo "$LIVE_PRESENT") | grep -vxFf <(echo "
 REBUILDING=$(grep -l "build.js" tests/*.js 2>/dev/null | grep -v -- '-mutations.js$' | grep -v -- '-child.js$' | grep -vxFf <(echo "$LIVE_PRESENT") | grep -vxFf <(echo "$EXCL_PRESENT"))
 SERVERS=$(echo "$ALL" | grep '^tests/server')
 MUTS=$(ls tests/*-mutations.js | grep -vxFf <(echo "$LIVE_PRESENT"))
-PHASE2_SET=$( { echo "$REBUILDING"; echo "$SERVERS"; echo "$MUTS"; } | sed '/^$/d' | sort -u )
+# CI-FLAKE-02 (M15-01, run 46227015481): seed-integrity rewrites the MAIN-dir
+# store (seed.js) while 3 other lane-A suites run in the same dir — a concurrent
+# foreign writer between its seed exit and its read made it see invalid JSON
+# (S5..S13 red, 5/14; direct rerun 14/14). Copy-lane isolation kills the race.
+ISOLATED_SUITES="tests/seed-integrity.js"
+PHASE2_SET=$( { echo "$REBUILDING"; echo "$SERVERS"; echo "$MUTS"; echo "$ISOLATED_SUITES"; } | sed '/^$/d' | sort -u )
 PHASE1_SET=$(echo "$ALL" | grep -vxFf <(echo "$PHASE2_SET"))
 
 uses_port() {

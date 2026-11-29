@@ -220,7 +220,14 @@ const gradeUpd = (uid, base, extraData) => opX(Object.assign({
     clock += 61;
     const v = signer.verify(tok);
     assert(v.ok === false && v.code === 'cursor_expired', 'expired distinct');
-    const t = signer.verify(tok.slice(0, -2) + 'zz');
+    /* CI-FLAKE (run 46228106068): tampering must not slice the token tail —
+       base64url decode drops non-canonical trailing bits, so "…zw" → "…zz"
+       decodes to the SAME 32 sig bytes (malleable no-op) and verify() answers
+       cursor_expired, not cursor_invalid. Flip the FIRST signature char
+       instead: the top 6 bits of decoded byte 0 always change. */
+    const parts10 = tok.split('.');
+    parts10[2] = (parts10[2][0] === 'A' ? '_' : 'A') + parts10[2].slice(1);
+    const t = signer.verify(parts10.join('.'));
     assert(t.ok === false && t.code === 'cursor_invalid', 'invalid distinct');
   });
 
