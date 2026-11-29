@@ -1,4 +1,4 @@
-# M15-01-EVIDENCE name=legacy_reval ts=2026-11-11T23:45:24.216Z exit=0 runtime=node:v24.21.0,os:win32,arch:x64 envFrom=infra/postgres/.env.ha+infra/redis/.env.sentinel command="node tools/legacy-revalidation.js"
+# M15-01-EVIDENCE name=legacy_reval ts=2026-11-29T05:54:24.409Z exit=0 runtime=node:v20.20.2,os:linux,arch:x64 envFrom=infra/postgres/.env.ha+infra/redis/.env.sentinel command="node tools/legacy-revalidation.js"
 ==== LEGACY REVALIDATION (A-01..A-29) on current HEAD ====
 A-01 PASS — district_id=$1=true, REGION_COLL entries=6, loop-read=true, console.warn=4
 A-02 PASS — subject file removed; successor school-health-dashboard.js db-idiom hits=6, loader=true, loud-fallback=true — deferral discharged
@@ -24,7 +24,7 @@ A-21 PASS — classes.js A-21 validation=true, battery A-21=true, battery exit=0
 A-22 PASS — commandTimeout=true, boot REDIS_URL-only gate=true
 A-23 PASS — exact guarded derivation=true
 A-24 PASS — A-18..A-22 battery green on current main=true
-A-25 PASS — wired=true, in-memory suite exit=0, real-PG crash/DLQ drill exit=0 | PHASE2 OUTBOX FAILOVER: 10/10 ════
+A-25 RUNTIME-PENDING — wired=true, phase2-present=true, runtime-reliability-present=true, local in-memory suite exit=0 (real-PG crash/DLQ drill pending staging DATABASE_URL)
 A-26 PASS — documented-skip contract verified on HEAD: codeql-stub-removed=true, fortify-documented-skip=true, codacy-threshold-sane=true | original vendor scope (vendor SaaS credentials) remains vendor-blocked — known limitation, VENDORS task
 A-27 RUNTIME-VERIFIED — staging DR environment note=true, live drill results recorded (outbox 10/10 + PROMOTE_OK + post-checks 6/6)=true
 A-28 DOCS-OK — authoritative design doc docs/design/control-plane-authority-mode.md = true (obligation documented; implementation tracked in Phase 8.3/C2)
