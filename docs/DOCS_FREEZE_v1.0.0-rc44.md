@@ -8,7 +8,7 @@
 
 **نسخهٔ قفل:** ۱.۰.۰-rc44 | **تاریخ قفل:** ۲۰۲۶-۰۹-۱۳ | **مالک:** همگراییِ قفل پس از بازپایه روی main — چت ۶ (Arena)
 **وضعیت:** این سند نقطهٔ انجماد رسمی و **جاری** کتابخانهٔ مستندات است و جایگزین
-`DOCS_FREEZE_v1.0.0-rc1.md` تا `rc41` (تاریخی) می‌شود. فهرست زیر **همهٔ ۴۹۵ سند ریشهٔ**
+`DOCS_FREEZE_v1.0.0-rc1.md` تا `rc41` (تاریخی) می‌شود. فهرست زیر **همهٔ ۴۹۸ سند ریشهٔ**
 `docs/*.md` را در لحظهٔ قفل با هش دقیق ثبت می‌کند؛ خود این سند عمداً بیرون فهرست
 است (خودارجاعی ممکن نیست).
 
@@ -69,7 +69,7 @@
   (دست‌نخورده‌بودن با تاریخچهٔ کامیت و مرجِ ثبت‌شده در GitHub قابل اثبات است)؛
 - فهرست هش‌های زیر، اثرِ هر سند را به‌تنهایی قابل راستی‌آزمایی می‌کند؛
 - یکپارچگی کامل کتابخانه در `docs/POST_RESET_INTEGRITY_REPORT.md` ممیزی شده است.
-## ۳) فهرست اسناد ریشه با هش (شمار: ۴۹۵)
+## ۳) فهرست اسناد ریشه با هش (شمار: ۴۹۸)
 
 | سند | اثر (SHA-256) |
 |---|---|
@@ -206,15 +206,18 @@
 | `DOCS_FREEZE_v1.0.0-rc9.md` | `sha256:854b8da74ff9cb7a746499afe532610ee4adb569736f07a2eb8f5eb133f378ab` |
 | `DOCS_HEALTH_REPORT.md` | `sha256:36bf496d42732300a7872e76e6a3ce64dca6d52ed20eb1d9621fdce63f3d4169` |
 | `DOCS_INDEX.md` | `sha256:e27bdd732e71df85cf3b8102cb30fb7f7f0775c3a1b9b95ece53a91f2ad82aa1` |
-| `DOCS_METRICS.md` | `sha256:18281042e683fe608c619fe85fa275e52b23ac0863c9be4bfa3882e3cd79f281` |
+| `DOCS_METRICS.md` | `sha256:18eb2d7696d3b7be21e4537e6d1fa7209da51255f791924f658811e1d4484220` |
 | `DOCUMENTATION_GOVERNANCE.md` | `sha256:01a5156c69ff0572f2b49dc2ce31453fdf59bfe30cec1a17f2d70a1dd4cfd3fd` |
 | `DOCUMENTATION_HANDOVER.md` | `sha256:e57a7e15f1b03c7ba8b5ed756dbc7c74f947086ad5ce45e4f5ecf6914977a2f4` |
 | `DOCUMENTATION_MAINTENANCE.md` | `sha256:dff12b6227b14b69e66d38bbe813d5365688ff8ce482a6fc9bbb2f12f855036e` |
-| `DOCUMENTATION_MAP.md` | `sha256:52b8a4cb8c55064efcbb313809d2d3db6085b76d815d9cdade929b306b302a95` |
+| `DOCUMENTATION_MAP.md` | `sha256:17ab4866ada5009516cdd9e1b80190faa41021ce845383ab251dfb8c95d8dde5` |
+| `DRILL_LOG_E4_REAL_3NODE_2026-11-29.md` | `sha256:8013961a08b59ed253b28f236a6e59eee4544a7717067ba533d359b8633b0b0b` |
+| `DRILL_LOG_M15-08_PROMETHEUS_LOCAL_2026-11-29.md` | `sha256:dac957492dbfaf4d7fcd55793d6d0ea37fee9e8f10c982fbe3d8c3a47d9818f5` |
 | `DRILL_LOG_M15-12_SECURITY_SIM_2026-11-27.md` | `sha256:6e88637751bc17873c27a4b1c1d68658adc10f6a95ce66b54786576ad4c3364f` |
 | `DRILL_LOG_M15-14_OBSERVABILITY_2026-11-26.md` | `sha256:03b7756662f89103327d47a94f09e635a78d80d5db5676401287416dac5f0093` |
 | `DRILL_LOG_R52_RLS_REALPG_PILOT_2026-11-29.md` | `sha256:7e29ded2b82ce1df9725869e6a72d86e006723aac686a92fd04f259ac2a77a82` |
 | `DRILL_LOG_SI-013_ROTATION_REHEARSAL_2026-11-26.md` | `sha256:759188e9462ed6530b141f259c7ea24c8efa651b3fc515239e5c784253fda118` |
+| `DRILL_LOG_SI013_ROTATION_2026-11-29.md` | `sha256:fe640a764acea041377eaa952c4cd5eb452a9cb30d4fef6b57ecd1641e74d1a6` |
 | `DR_RUNBOOK.md` | `sha256:eba33f0ad562941cf8aea2087dae1318628708cb37b1330aa0bc1cb34c81cc89` |
 | `D_MAPPING_CLARIFICATION.md` | `sha256:3a46eb50802790fc057c021a1f3012dc1e5b30395e0fef7a864a0a0ecece8b7b` |
 | `D_OFFICE_LEVEL_ANALYSIS.md` | `sha256:339579559535bbd57556f6efae8ccdb4ff601984f01457a2a04a97b6ce6db826` |
