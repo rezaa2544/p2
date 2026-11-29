@@ -1,4 +1,4 @@
-# M15-01-EVIDENCE name=contract ts=2026-11-29T18:14:58.909Z exit=0 runtime=node:v22.23.5,os:linux,arch:x64 command="node tests/strict-verification-gate-a30.test.js"
+# M15-01-EVIDENCE name=contract ts=2026-11-29T18:17:31.137Z exit=0 runtime=node:v22.23.5,os:linux,arch:x64 command="node tests/strict-verification-gate-a30.test.js"
 OK positive valid contract passes
 contract reviewers: [arena] (from docs/verification/VERIFICATION_EVIDENCE_SCHEMA.json)
 OK V01-empty-registry fails closed
