@@ -32,7 +32,7 @@ const { JSDOM } = require('jsdom');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { spawn, execSync } = require('child_process');
+const { spawn, execSync, execFileSync } = require('child_process');
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
 const PORT = Number(process.env.DRILL_PORT || 8898);
@@ -141,8 +141,9 @@ async function bootBrowser(sharedStorage, cookie, opts) {
 
 /* ── Redis master واقعی: kill و بازآوری با همان اعتبارِ چرخش‌خورده ── */
 function redisMasterPid() {
+  /* pgrep با عدمِ تطابق exit=1 می‌دهد — خطا نیست؛ فقط یعنی «master نیست» */
   try {
-    const out = execSync("pgrep -f 'redis-server .*16379' || true").toString().trim();
+    const out = execFileSync('pgrep', ['-f', 'redis-server .*16379'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
     return out.split('\n').filter(Boolean).map(Number)[0] || null;
   } catch (_) { return null; }
 }
