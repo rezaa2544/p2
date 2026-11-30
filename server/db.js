@@ -75,6 +75,9 @@ let readPoolActive = false;   /* Wave 10: true only after the replica answers a 
 let replicaReprobeTimer = null; /* S3-1: کاوشِ خودکارِ بازگشتِ رپلیکا */
 let REPLICA_REPROBE_MS = 10000;
 let isPgActive = false;
+let pgEverAttached = false; /* F1/G4 (CI 4c7be481): PG که در بوت ملحق شد در کلِ عمرِ پروسه «متوقع» است —
+   قطعِ میانه (chaos/خروجی) هرگز به ackِ حافظه‌ایِ خاموش مجاز نمی‌شود؛
+   نوشتنِ بدونِ PG باید fail-closed 503 بدهد نه 201ِ هرگزبهPGنمی‌رسد. */
 let memoryStore = null;
 let reconnectTimer = null;
 
@@ -271,6 +274,7 @@ async function init(fallbackStore) {
       const res = await client.query('SELECT NOW() as server_time');
       serverTime = res.rows && res.rows[0] ? res.rows[0].server_time : null;
       isPgActive = true;
+      pgEverAttached = true;
       if (reconnectTimer) {
         clearTimeout(reconnectTimer);
         reconnectTimer = null;
@@ -1113,8 +1117,12 @@ async function persistOpsBatch(ops, hook) {
     /* F1 (chaos-drill #185): در production با DATABASE_URL، skipِ بی‌صدایِ
        آینه = ackِ ۲۰۰ی که هرگز به PG نمی‌رسد ⇒ THROW تا sync.js همان مسیرِ
        رسمیِ sync_mirror_failed/503 + rollback را برود (کلاینت retry می‌کند). */
-    if (pgExpected()) {
-      throw new Error('PostgreSQL expected in production but not connected — refusing silent memory ack (F1)');
+    if (pgExpected() || pgEverAttached) {
+      /* pgExpected = production posture؛ pgEverAttached = حتی در dev/test،
+         پروسه‌ای که PG در بوتِ آن ملحق شده بعداً هم «متوقع» است — downgradeِ
+         میانهٔ درایور نباید نوشتنِ REST را بی‌صدا به حافظه acknowledge کند
+         (اثبات: production-truth-gate G4 روی CI 4c7be481 ⇒ 201 به‌جای 503). */
+      throw new Error('PostgreSQL expected but not connected — refusing silent memory ack (F1)');
     }
     /* N-36: در حالتِ حافظه، hook قبل از بازگشت اجرا می‌شود؛ پرش آن، همان
        قراردادِ pg-live را می‌دهد (نوشت بدونِ رویداد ممکن نیست). */
@@ -1284,7 +1292,7 @@ async function close() {
 /* P1-14: seam تزریقِ pool برای تستِ اتمی‌بودن بدون PG واقعی (pg-mem).
    فقط تست از آن استفاده می‌کند؛ کدِ اجرایی همیشه از init می‌آید. */
 function __setPoolForTests(p) {
-  if (p) { pool = p; isPgActive = true; }
+  if (p) { pool = p; isPgActive = true; pgEverAttached = true; }
   else { pool = null; isPgActive = false; }
 }
 

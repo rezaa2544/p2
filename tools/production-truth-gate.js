@@ -198,14 +198,24 @@ function walkJs(dir, visit, root) {
   chk('G2', 'تعداد UP == DOWN', ups.length === downs.length && ups.length >= 18, 'up=' + ups.length + ' down=' + downs.length);
   let txOk = true;
   const txBad = [];
+  /* سیاستِ سه‌شکلیِ تراکنش — هم‌سو با tests/migration-sequence.js و
+     tools/migrate-ledger.js: خودتراکنش (BEGIN;…COMMIT;) · بی‌تراکنش‌کُنترل
+     (ledger خودش می‌پیچد) · استثنای ثبت‌شدهٔ CREATE INDEX CONCURRENTLY
+     (بیرونِ تراکنش — SQLSTATE 25001). تنها حالتِ قرمز: تراکنشِ ناقص/مخلوط.
+     سنجش روی SQLِ اجرایی (بی‌کامنت). (CI 4c7be481: G2 با 033 قرمز بود.) */
   for (const f of ups.concat(downs)) {
-    const t = fs.readFileSync(path.join(migDir, f), 'utf8');
-    if (!/\bBEGIN\s*;/i.test(t) || !/\bCOMMIT\s*;/i.test(t)) {
+    const code = fs.readFileSync(path.join(migDir, f), 'utf8')
+      .split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
+    const hasBegin = /\bBEGIN\s*;/i.test(code);
+    const hasCommit = /\bCOMMIT\s*;/i.test(code);
+    const concurrent = /CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY/i.test(code);
+    const ok = concurrent ? (!hasBegin && !hasCommit) : (hasBegin === hasCommit);
+    if (!ok) {
       txOk = false;
       txBad.push(f);
     }
   }
-  chk('G2', 'هر migration دارای BEGIN و COMMIT است', txOk, txBad.join(',') || 'all transactional');
+  chk('G2', 'هر migration سیاستِ تراکنشِ سه‌شکلی را رعایت می‌کند (خودتراکنش / پیچِ ledger / استثنای CONCURRENTLY)', txOk, txBad.join(',') || 'all transactional');
 
   const MIG = 'payesh_ptgmig';
   const adm = new Client(Object.assign({ connectionString: BASE_URL }, GATE_PG_OPTS));

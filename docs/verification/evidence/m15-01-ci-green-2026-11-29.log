@@ -118,3 +118,15 @@ M15-01 / REQUEST #10 — CI GREEN RESTORATION EVIDENCE — 2026-11-29
     • رگرسیونِ نهایی همین دور: run.js 39/39 · api 32/32 · smoke 547/547 ·
       wave11-cache-budgets 21/21 · wave11-cache 35/35 · wave8-outbox 17/17 ·
       wave3-tenancy-strict 8/8 · freeze-check/secret-scan/config-audit exit0.
+
+(۱۱) دورِ پنجم — Production Truth Gate روی CI 4c7be481: باتری کامل ۶۵۱ سبز و
+    تنها گامِ قرمز = truth-gate 43/44 با [G2] «هر migration دارای BEGIN و
+    COMMIT است :: 032,033» — همان قاعدهٔ خامِ db-engineering در گیتِ تولیدی.
+    فیکس: سیاستِ سه‌شکلیِ تراکنش در tools/production-truth-gate.js G2.
+    اثباتِ محلی: truth-gate روی PG 17 زنده (payesh_ptg تازه): G2 ⇒
+    «all transactional» + هر سه cycle سبز (بقیهٔ گیت‌ها در محیطِ محلی
+    به‌دلیلِ تفاوت‌هایِ زیرساختِ secrets.DATABASE_URL قابلِ جمع‌بندیِ کامل
+    نیستند؛ G3/G4 در CI پابرجای سبز بودند).
+    سخت‌سازیِ مکمل: server/db.js پرچمِ pgEverAttached — پروسه‌ای که PG در
+    بوتِ آن ملحق شده بعداً هم «متوقع» است؛ نوشتنِ حینِ قطعی در هر حالتی
+    fail-closed (F1) نه ackِ حافظه‌ای — مستقل از مسابقهٔ teardownِ pool.
