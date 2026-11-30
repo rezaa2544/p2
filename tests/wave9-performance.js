@@ -34,6 +34,12 @@
    docs/WAVE9_PERFORMANCE.md ثبت شوند.
    ═══════════════════════════════════════════════════════════════════ */
 'use strict';
+
+/* W9-6f (قراردادِ M15): این سوئیت fail-closed بودنِ نوشتنِ REST v1 بدونِ
+   اقتدارِ PG را سنجد. هر اجازهٔ dev-memory (مثل تزریقِ رانر از
+   DEV_MEM_AUTH_SUITES) قرارداد را فیل-اپن می‌کند — صریحاً خنثی می‌شود تا
+   نتیجه مستقل از lane باشد. (اثباتِ CI 46323467009: ALLOW=1 ⇒ 201 به‌جای 503.) */
+delete process.env.PAYESH_ALLOW_DEV_MEMORY_AUTHORITY;
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

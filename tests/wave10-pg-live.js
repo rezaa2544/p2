@@ -136,7 +136,9 @@ async function bootPair(Client) {
   const migUrl = `postgres://payesh@127.0.0.1:${P_PORT}/payesh`;
   for (const f of applyFiles) {
     const sql = fs.readFileSync(path.join(ROOT, 'migrations', f), 'utf8');
-    if (/^[^\n]*\\gset\s*$/m.test(sql) || /^\\[a-z]/m.test(sql)) {
+    /* CREATE INDEX CONCURRENTLY (033) داخلِ بلوکِ تراکنشِ ضمنیِ node-postgres
+       ممنوع است (SQLSTATE 25001) — مسیرِ psql مثل متاکامندها. */
+    if (/^[^\n]*\\gset\s*$/m.test(sql) || /^\\[a-z]/m.test(sql) || /CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY/i.test(sql)) {
       execFileSync('psql', ['-v', 'ON_ERROR_STOP=1', '--quiet', '-f', path.join(ROOT, 'migrations', f), migUrl], { stdio: 'pipe' });
     } else {
       await mig.query(sql);

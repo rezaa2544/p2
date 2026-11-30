@@ -56,11 +56,20 @@ async function okAsync(name, fn){
     const d4 = read('migrations/004_wave1_version_seq.down.sql');
     assert.match(d4, /DROP SEQUENCE IF EXISTS payesh_outbox_id_seq/);
   });
-  ok('migrationها transactional و immutable-style هستند', () => forwards.forEach(f => {
-    const t = fs.readFileSync(path.join(migDir, f), 'utf8');
-    assert.match(t, /BEGIN;/);
-    assert.match(t, /COMMIT;/);
-    assert.doesNotMatch(t, /\bDROP\s+TABLE\b/i);
+  /* سیاستِ سه‌شکلیِ تراکنش — هم‌سو با tests/migration-sequence.js و
+     tools/migrate-ledger.js: خودتراکنش (BEGIN;…COMMIT;) · بی‌تراکنش‌کُنترل
+     (ledger خودش می‌پیچد) · استثنای ثبت‌شدهٔ CREATE INDEX CONCURRENTLY
+     (بیرونِ تراکنش — SQLSTATE 25001). تنها حالتِ قرمز: تراکنشِ ناقص/مخلوط.
+     سنجش روی SQLِ اجرایی (بی‌کامنت). */
+  ok('migrationها سیاستِ تراکنشِ سه‌شکلی و immutable-style را رعایت می‌کنند', () => forwards.forEach(f => {
+    const code = fs.readFileSync(path.join(migDir, f), 'utf8')
+      .split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
+    const hasBegin = /\bBEGIN\s*;/i.test(code);
+    const hasCommit = /\bCOMMIT\s*;/i.test(code);
+    const concurrent = /CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY/i.test(code);
+    if (concurrent) assert.ok(!hasBegin && !hasCommit, f + ': CONCURRENTLY با تراکنشِ داخلی ممنوع (25001)');
+    else assert.ok(hasBegin === hasCommit, f + ': تراکنشِ ناقص — BEGIN/COMMIT باید جفت باشند یا هر دو غایب');
+    assert.doesNotMatch(code, /\bDROP\s+TABLE\b/i);
   }));
 
   const schema = read('server/schema.sql');

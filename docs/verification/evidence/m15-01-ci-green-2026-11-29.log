@@ -89,3 +89,32 @@ M15-01 / REQUEST #10 — CI GREEN RESTORATION EVIDENCE — 2026-11-29
       VARCHAR(255) = نسخهٔ کامیت‌شده؛ live-lane پیش از هر سوئیت generic
       seed می‌کند ⇒ CI قطعی سبز. (wave9-performance فایلِ store را
       بازنویسی می‌کند — فقط پیش از live-lane است، پس ریسکی برای CI نیست.)
+
+(۱۰) دورِ چهارم — هفت قرمزِ باقی‌مانده روی e57ea0b5 (CI run 46323467009:
+    green=648 red=7 skip=3 — SKIP-bucket جدید کار کرد) — همه ریشه‌یابی و REAL ترمیم:
+    • چهار سوئیتِ زنجیره‌سازِ مستقل (wave10-pg-live، wave23-reports-pg،
+      wave23-norm-edge-mutations، p11-phone-auth-live) 033 را در بلوکِ تراکنشِ
+      ضمنیِ node-postgres می‌فرستادند ⇒ 25001. فیکس: افزودنِ
+      CREATE INDEX CONCURRENTLY به شرطِ مسیریابیِ psql هر چهار سوئیت.
+      اثبات: wave10-pg-live 19/19 (زوجِ PG خودش، PG_LIVE_BIN) ·
+      wave23-reports-pg 76/76 · wave23-norm-edge-mutations (۴ جهش‌کشته/۰ زنده) ·
+      p11-phone-auth-live 14/14 — همه روی PG 17 زنده.
+    • wave9-performance (W9-6f: انتظارِ 503، دریافتِ 201): سوئیتِ عضوِ
+      DEV_MEM_AUTH_SUITES از رانرِ exclusive-lane با
+      PAYESH_ALLOW_DEV_MEMORY_AUTHORITY=1 اجرا می‌شد — اجازهٔ dev-memory
+      قراردادِ fail-closedِ نوشتنِ REST v1 را فیل-اپن می‌کرد (43d54aa3
+      انتظار را بسته بود و خروج از لیست را فراموش؛ f7965fe4 تزریق را
+      ساخته بود). فیکس دو لایه: خروج از DEV_MEM_AUTH_SUITES + حذفِ صریحِ
+      env در سرِ سوئیت. اثبات: سوئیت با ALLOW=1 تزریقی ⇒ 40/40.
+    • db-engineering (قاعدهٔ BEGIN;/COMMIT; خام): سیاستِ سه‌شکلیِ تراکنش
+      (هم‌سو با migration-sequence/ledger) — 14/14.
+    • n21 (N21-1 drift در CI با store سالمِ رانر): ریشهٔ واقعی — بذرِ
+      کانونی date-seeded است (تغییرِ روز ⇒ hw_submissions.graded_by از
+      null به 0 ⇒ استنتاجِ نوعِ مولد VARCHAR⇄INTEGER). فیکس: پینِ
+      hw_submissions.graded_by/size → INTEGER در tools/migrate-to-pg.js
+      (هم‌سو با پینِ assoc_minutes.archived) + reseed کانونیِ hermetic در
+      سرِ سوئیت. schema.sql بازتولید. اثبات: 5/5 هم با store تازه هم با
+      store آلودهٔ عمدی (graded_by=5/size=12345).
+    • رگرسیونِ نهایی همین دور: run.js 39/39 · api 32/32 · smoke 547/547 ·
+      wave11-cache-budgets 21/21 · wave11-cache 35/35 · wave8-outbox 17/17 ·
+      wave3-tenancy-strict 8/8 · freeze-check/secret-scan/config-audit exit0.

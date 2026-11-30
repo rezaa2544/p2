@@ -21,7 +21,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { execFile } = require('child_process');
+const { execFile, execFileSync } = require('child_process');
 const os = require('os'); void os;
 
 const ROOT = path.join(__dirname, '..');
@@ -58,6 +58,13 @@ function norm(s) {
 }
 
 (async () => {
+  /* N21-1 به ورودیِ قطعی نیاز دارد: نوعِ ستون‌های DDL از نمونه‌هایِ store
+     استنتاج می‌شود و laneهایِ پیشینِ بدونِ reseed فایلِ store را آلوده
+     می‌کنند (اثباتِ CI 46323467009: مقدارِ عددیِ hw_submissions.graded_by
+     از wave9 ⇒ drift کاذبِ VARCHAR⇄INTEGER). مرجعِ کانونی = بذرِ تازه —
+     همان self-heal ابتدای رانر. */
+  try { execFileSync(process.execPath, [path.join(ROOT, 'server', 'seed.js')], { stdio: 'ignore' }); }
+  catch (_) { /* بدونِ بذر هم ادامه می‌دهیم — مسیرهای PG خودشان skip می‌کنند */ }
   const tool = require(MIGRATE_TOOL);
   const model = JSON.parse(fs.readFileSync(path.join(ROOT, 'authz', 'model.json'), 'utf8'));
   const collections = model.collections || {};

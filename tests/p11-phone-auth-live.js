@@ -54,7 +54,7 @@ function chk(name, cond, extra){
          transaction block, so PostgreSQL rejects the procedure COMMIT with
          SQLSTATE 2D000. Use psql's per-statement file execution for transaction-
          control migrations as well as files with psql meta-commands. */
-      if (/^[^\n]*\\gset\s*$/m.test(sql) || /^\\[a-z]/m.test(sql) || hasInternalTransactionControl(sql)) {
+      if (/^[^\n]*\\gset\s*$/m.test(sql) || /^\\[a-z]/m.test(sql) || hasInternalTransactionControl(sql) || /CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY/i.test(sql)) { /* 033: 25001 */
         require('child_process').execFileSync('psql',
           ['-v', 'ON_ERROR_STOP=1', '--quiet', '-f', path.join(migDir, m), PGURL], { stdio: 'pipe' });
       } else {

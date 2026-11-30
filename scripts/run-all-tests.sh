@@ -270,7 +270,6 @@ tests/wave1-writes-mutations.js
 tests/wave4-sync-all-collections.js
 tests/wave5-authz.js
 tests/wave5-authz-mutations.js
-tests/wave9-performance.js
 "
 
 export LIVE_PG_URL LIVE_ADMIN_URL LIVE_BENCH_URL LIVE_IDOR_URL LIVE_REDIS_URL LIVE_INFRA_SUITES DEV_MEM_AUTH_SUITES

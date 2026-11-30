@@ -83,6 +83,13 @@ function getColumnType(colName, fieldName, sampleVal) {
      with `invalid input syntax for type boolean: ""` on a live staging.
      Pin the column to the canonical migration-chain type. */
   if (colName === 'assoc_minutes' && fieldName === 'archived') return 'VARCHAR(255)';
+  /* 2026-11-30 (CI 46323467009 → n21/N21-1): the canonical seed's demo
+     payload is date-seeded, so hw_submissions sample types flip between
+     days (null ⇒ VARCHAR(255), 0 ⇒ INTEGER) and a schema.sql committed on
+     one day drifts on another. Both columns are semantically numeric
+     (graded_by = teacher/user id FK; size = file size in bytes) — pin them
+     so the generator is deterministic regardless of store samples. */
+  if (colName === 'hw_submissions' && (fieldName === 'graded_by' || fieldName === 'size')) return 'INTEGER';
   if (fieldName === 'national_id' || fieldName === 'father_nid' || fieldName === 'mother_nid') return 'VARCHAR(10)';
   if (fieldName === 'phone' || fieldName === 'mobile' || fieldName === 'tel') return 'VARCHAR(20)';
   if (fieldName === 'postal_code') return 'VARCHAR(10)';
