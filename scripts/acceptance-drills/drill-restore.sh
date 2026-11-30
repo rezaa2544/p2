@@ -22,4 +22,4 @@ CNT2=$("$PGBIN/psql" -d "$DST" -tAc "SELECT count(*) FROM users" 2>/dev/null || 
 if [ "$CNT" != "$CNT2" ]; then echo "DRILL restore: FAIL (rows src=$CNT dst=$CNT2)"; exit 1; fi
 if [ "$CNT" = "0" ]; then echo "DRILL restore: FAIL — منبع خالی است (SRC اشتباه؟)"; exit 1; fi
 echo "DRILL restore: PASS — dump=$((T1-T0))s restore=$((T2-T1))s total=$((T2-T0))s rows(users)=$CNT2 dump_bytes=$(stat -c%s "$DUMP") [SIM — گیتِ واقعی روی دیتای ~50GB پایلوت]"
-"$PGBIN/psql" "$DATABASE_URL" -q -c "DROP DATABASE IF EXISTS $DST" || true
+"$PGBIN/psql" "$DATABASE_URL" -q -c "DROP DATABASE IF EXISTS $DST"

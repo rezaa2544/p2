@@ -21,7 +21,7 @@ READER=$!
 T0=$(date +%s)
 "$PGBIN/psql" "$URL" -q -c "CREATE INDEX CONCURRENTLY idx_hw_school_created ON hw_submissions(school_id, created DESC)"
 T1=$(date +%s)
-wait $READER 2>/dev/null || true
+wait $READER
 RF=$(grep -o '[0-9]*' /tmp/drill-ddl-reader.txt 2>/dev/null || echo "?")
 if [ "$RF" != "0" ]; then echo "DRILL migration-ddl: FAIL — خواننده $RF بار شکست خورد"; exit 1; fi
 echo "DRILL migration-ddl: PASS — CREATE INDEX CONCURRENTLY روی $ROWS ردیف در $((T1-T0))s؛ خوانندهٔ هم‌زمان: صفر شکست [SIM(scale=$ROWS) — گیتِ واقعی روی ~50GB پایلوت]"

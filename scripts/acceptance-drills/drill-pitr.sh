@@ -11,7 +11,7 @@ rm -rf "$DATA" "$ARC" "$BB"; mkdir -p "$ARC"
 "$PGBIN/initdb" -U postgres -D "$DATA" -A trust > /dev/null
 "$PGBIN/pg_ctl" -D "$DATA" -o "-p $PORT -c listen_addresses=127.0.0.1 -c unix_socket_directories=/var/tmp -c archive_mode=on -c archive_command='test ! -f $ARC/%f && cp %p $ARC/%f'" -w -l /tmp/drill-pitr.log start > /dev/null
 URL="postgres://postgres@127.0.0.1:$PORT/postgres"
-trap '$PGBIN/pg_ctl -D "$DATA" -m fast -w stop > /dev/null 2>&1 || true' EXIT
+trap 'if [ -d "$DATA" ]; then "$PGBIN/pg_ctl" -D "$DATA" -m fast -w stop > /dev/null 2>&1; fi' EXIT
 "$PGBIN/psql" "$URL" -q -c "CREATE TABLE pitr_demo(id int, at timestamptz default now())"
 "$PGBIN/psql" "$URL" -q -c "INSERT INTO pitr_demo(id) SELECT g FROM generate_series(1,10000) g"
 T_MID=$("$PGBIN/psql" "$URL" -tAc "SELECT max(at) FROM pitr_demo")

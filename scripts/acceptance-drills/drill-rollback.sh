@@ -24,12 +24,12 @@ boot "$NEW_DIR"
 wait_healthy || { echo "DRILL rollback: FAIL (build جدید healthy نشد)"; exit 1; }
 echo "build جدید: healthy"
 T0=$(date +%s)
-kill -TERM "$(cat /tmp/drill-rollback.pid)" 2>/dev/null || true
+kill -TERM "$(cat /tmp/drill-rollback.pid)" 2>/dev/null
 sleep 1
 boot "$OLD_DIR"
 wait_healthy || { echo "DRILL rollback: FAIL (build قبلی healthy نشد)"; exit 1; }
 T1=$(date +%s); DT=$((T1 - T0))
-kill -TERM "$(cat /tmp/drill-rollback.pid)" 2>/dev/null || true
+kill -TERM "$(cat /tmp/drill-rollback.pid)" 2>/dev/null
 if [ "$DT" -lt 120 ]; then
   echo "DRILL rollback: PASS — time_to_healthy=${DT}s (هدفِ گیت: <120s)"
 else
