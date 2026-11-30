@@ -130,3 +130,12 @@ M15-01 / REQUEST #10 — CI GREEN RESTORATION EVIDENCE — 2026-11-29
     سخت‌سازیِ مکمل: server/db.js پرچمِ pgEverAttached — پروسه‌ای که PG در
     بوتِ آن ملحق شده بعداً هم «متوقع» است؛ نوشتنِ حینِ قطعی در هر حالتی
     fail-closed (F1) نه ackِ حافظه‌ای — مستقل از مسابقهٔ teardownِ pool.
+
+(۱۲) دورِ ششم — CI روی e0c0b391: **Production Truth Gate: 44/44 VERIFIED**
+    (فیکسِ G2 در گیتِ واقعیِ CI سبز شد). باتری: green=653 red=2 skip=3 — دو
+    قرمزِ تازه از پچِ pgEverAttached: seamِ تستیِ __setPoolForTests هم posture
+    می‌ساخت و W6ِ «حافظهٔ محض بعد از seam» (wave1-writes، داخلِ wave1-gate هم)
+    را می‌شکست (sms_mirror_failed به‌جای 200). فیکس: seam دیگر pgEverAttached
+    نمی‌سازد — posture فقط از مسیرِ واقعیِ init/reconnect. اثبات محلی:
+    wave1-writes 15/15 · wave1-regression-gate سبز («Zero Production Memory
+    Authority Verified») · db-engineering 14/14 · run.js سبز.

@@ -1292,7 +1292,10 @@ async function close() {
 /* P1-14: seam تزریقِ pool برای تستِ اتمی‌بودن بدون PG واقعی (pg-mem).
    فقط تست از آن استفاده می‌کند؛ کدِ اجرایی همیشه از init می‌آید. */
 function __setPoolForTests(p) {
-  if (p) { pool = p; isPgActive = true; pgEverAttached = true; }
+  /* پین‌کردنِ pgEverAttached این‌جا عمداً ممنوع: seamِ تستی attach/release را
+     ساختگی سوار می‌کند (W1–W5 سپس W6ِ حافظهٔ محض) — postureِ «PG در بوت
+     ملحق شد» فقط از مسیرِ واقعیِ init/reconnect معنا دارد. */
+  if (p) { pool = p; isPgActive = true; }
   else { pool = null; isPgActive = false; }
 }
 
