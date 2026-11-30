@@ -8,7 +8,7 @@
 
 **نسخهٔ قفل:** ۱.۰.۰-rc44 | **تاریخ قفل:** ۲۰۲۶-۰۹-۱۳ | **مالک:** همگراییِ قفل پس از بازپایه روی main — چت ۶ (Arena)
 **وضعیت:** این سند نقطهٔ انجماد رسمی و **جاری** کتابخانهٔ مستندات است و جایگزین
-`DOCS_FREEZE_v1.0.0-rc1.md` تا `rc41` (تاریخی) می‌شود. فهرست زیر **همهٔ ۵۰۱ سند ریشهٔ**
+`DOCS_FREEZE_v1.0.0-rc1.md` تا `rc41` (تاریخی) می‌شود. فهرست زیر **همهٔ ۵۰۴ سند ریشهٔ**
 `docs/*.md` را در لحظهٔ قفل با هش دقیق ثبت می‌کند؛ خود این سند عمداً بیرون فهرست
 است (خودارجاعی ممکن نیست).
 
@@ -69,7 +69,7 @@
   (دست‌نخورده‌بودن با تاریخچهٔ کامیت و مرجِ ثبت‌شده در GitHub قابل اثبات است)؛
 - فهرست هش‌های زیر، اثرِ هر سند را به‌تنهایی قابل راستی‌آزمایی می‌کند؛
 - یکپارچگی کامل کتابخانه در `docs/POST_RESET_INTEGRITY_REPORT.md` ممیزی شده است.
-## ۳) فهرست اسناد ریشه با هش (شمار: ۵۰۱)
+## ۳) فهرست اسناد ریشه با هش (شمار: ۵۰۴)
 
 | سند | اثر (SHA-256) |
 |---|---|
@@ -206,11 +206,11 @@
 | `DOCS_FREEZE_v1.0.0-rc9.md` | `sha256:854b8da74ff9cb7a746499afe532610ee4adb569736f07a2eb8f5eb133f378ab` |
 | `DOCS_HEALTH_REPORT.md` | `sha256:36bf496d42732300a7872e76e6a3ce64dca6d52ed20eb1d9621fdce63f3d4169` |
 | `DOCS_INDEX.md` | `sha256:c6d154b67870b83eb06787f30ded6753df66171f750797bf669b660f42c77558` |
-| `DOCS_METRICS.md` | `sha256:ff3476d9a90bf766973370a01328b714b842519c8f7fd6d4ca8f69cbcb688e95` |
+| `DOCS_METRICS.md` | `sha256:288face43ebf794493cc479be7914b10d7872c52c3db541ce05b4327ea92a53c` |
 | `DOCUMENTATION_GOVERNANCE.md` | `sha256:01a5156c69ff0572f2b49dc2ce31453fdf59bfe30cec1a17f2d70a1dd4cfd3fd` |
 | `DOCUMENTATION_HANDOVER.md` | `sha256:e57a7e15f1b03c7ba8b5ed756dbc7c74f947086ad5ce45e4f5ecf6914977a2f4` |
 | `DOCUMENTATION_MAINTENANCE.md` | `sha256:dff12b6227b14b69e66d38bbe813d5365688ff8ce482a6fc9bbb2f12f855036e` |
-| `DOCUMENTATION_MAP.md` | `sha256:884abe4481fbca9f26d659712b1eab474ca4a00af523f2d23049af3e0d07fd44` |
+| `DOCUMENTATION_MAP.md` | `sha256:2184515cb9c12c88d48707a5a3320d43bffb3ac4beb3583a3225c1cf93a19035` |
 | `DRILL_LOG_E4_REAL_3NODE_2026-11-29.md` | `sha256:8013961a08b59ed253b28f236a6e59eee4544a7717067ba533d359b8633b0b0b` |
 | `DRILL_LOG_M15-08_PROMETHEUS_LOCAL_2026-11-29.md` | `sha256:dac957492dbfaf4d7fcd55793d6d0ea37fee9e8f10c982fbe3d8c3a47d9818f5` |
 | `DRILL_LOG_M15-12_SECURITY_SIM_2026-11-27.md` | `sha256:6e88637751bc17873c27a4b1c1d68658adc10f6a95ce66b54786576ad4c3364f` |
@@ -311,6 +311,7 @@
 | `OPINION_2026-09-05_ROADMAP_REVIEW.md` | `sha256:ae4998223e48d65fe3094895bfdc44a70013c8150b7c0389d7bffb6c14ba89bc` |
 | `OUTCOME_EVALUATION_OPTIMIZATION_AUDIT.md` | `sha256:f21d614b8c4ecb353b3f0f422629fba94e1f2b7d197a3c2ea62f0fb13d6ab01e` |
 | `OUTCOME_EVALUATION_OPTIMIZATION_MODEL.md` | `sha256:ce61c483d3e2962c633fc0651f68ad3e35eece4e46e6d645427668f66bdfa882` |
+| `OWNER_DECISIONS_GO_LIVE_2026-11-30.md` | `sha256:f4cc139f030ab3e2078b3720a5f64dec964d0585041536957f4087cb76106494` |
 | `P0_BLOCKER_TRACKER.md` | `sha256:e0a836df6f942f2be32ba45ab24dbe214c47cc34c122f843815cb84ee17affe0` |
 | `PARALLEL_FAILOVER_EXECUTION_PROTOCOL.md` | `sha256:4ef52d5ba91a1f4bc2a5ba0d2c20d5cf360f85a47a05a6ee29ee51610240587b` |
 | `PARENT_360_AUDIT.md` | `sha256:8f902d56b3b166afb8052429ecdb7f2ceb4501ac88338e20f9b4964189a3136f` |
@@ -415,6 +416,7 @@
 | `REGIONAL_INTELLIGENCE_NETWORK_AUDIT.md` | `sha256:1fc3d7e7a82b824558383b7c7be69937faa61e45f2aa4db72e9afd57febb84aa` |
 | `REGIONAL_INTELLIGENCE_NETWORK_MODEL.md` | `sha256:163f3d6c1af2ceb6cb68028b005af50c18c38cfdd2926489cf7fbab347c2a3de` |
 | `RELEASE_GATE_AISHIPPING_2026-11-29.md` | `sha256:ef2efbc528509d576603b2f91d92adce1208217d00e00af58afad6bc30fff4c4` |
+| `RELEASE_GATE_AISHIPPING_2026-11-30.md` | `sha256:1c9444dbf0791a0e7c2e4bec19cacd8f8eaf19905b4d3a52e2e66b26addb7155` |
 | `RELEASE_GATE_CHECKLIST.md` | `sha256:6959441852029e2aecf5bae8ad28de3c8c753a34c1f5cbd37d80924933462676` |
 | `RELEASE_GATE_EVIDENCE.md` | `sha256:c1b52cb02299401a23e8fed0ff31c90ea5f7200bf3f0acb3d89e1c7e61ce6384` |
 | `RELEASE_NOTES.md` | `sha256:af3a1219319caf981e6325ca552b94d89adb74db03e7830d0409f26578b3d8d0` |
@@ -528,6 +530,7 @@
 | `THREAT_MODEL.md` | `sha256:2d93966da760fec407778e27e9ef85033f95efffe71d1135dd849f6780d966f0` |
 | `TRACING_SETUP.md` | `sha256:6d17e75b8cc28763db6d7d7c9310d587fb3419c15a2d1dbf2f9e938881040099` |
 | `TROUBLESHOOTING.md` | `sha256:2ae0e1554bcd30df0dc1ee8f301d2d8e434240b22fc926c205794f64e7a717e7` |
+| `VALID_CAMPAIGN_SCENARIOS_2026-11-30.md` | `sha256:69a4d7af575e4f4b830764097b234868c0cb38e22aaac11ce5a122344fd14c0e` |
 | `VENDOR_PLAYBOOK.md` | `sha256:9e4e56a4f965dde84f701442b6a11f2f49a3186a921786a81b21d4f04a98804c` |
 | `VERSION_VECTORS.md` | `sha256:1dd18925afc75b5620ce419febf58633f99c8c826dcdbe631e585a25f73faac2` |
 | `VISITORS_MODULE.md` | `sha256:6882e68880cc068fbb32d0b0f7da4eaafa477b27535dbf869f560ffe98f2825e` |
