@@ -2,9 +2,9 @@
 
 > Generated from `package-lock.json` by `node tools/supply-chain-audit.js --write`. Do not hand-edit.
 
-Lockfile SHA256: `24d7ab0c907157e186e49109c3c001f52c61a89adbf4ad25cc66d9b780e79565`  
+Lockfile SHA256: `b9a469461b11147aed3bc70eb8429808480a8a3c12db0a3e7d7edb8863108157`  
 Inventory date: 2026-09-11  
-Packages inventoried: **234**
+Packages inventoried: **237**
 
 ## License distribution
 
@@ -13,7 +13,7 @@ Packages inventoried: **234**
 | Apache-2.0 | 33 |
 | BSD-2-Clause | 8 |
 | BSD-3-Clause | 7 |
-| BlueOak-1.0.0 | 5 |
+| BlueOak-1.0.0 | 8 |
 | CC0-1.0 | 2 |
 | ISC | 20 |
 | MIT | 156 |
@@ -38,7 +38,8 @@ Packages inventoried: **234**
 | `@csstools/css-tokenizer` | `4.0.2` | MIT | development |
 | `@eslint-community/eslint-utils` | `4.10.1` | MIT | development |
 | `@eslint-community/regexpp` | `4.12.2` | MIT | development |
-| `@eslint/config-array` | `0.23.5` | Apache-2.0 | development |
+| `@eslint/config-array` | `0.23.7` | Apache-2.0 | development |
+| `@eslint/config-array/node_modules/minimatch` | `11.0.10` | BlueOak-1.0.0 | development |
 | `@eslint/config-helpers` | `0.7.0` | Apache-2.0 | development |
 | `@eslint/core` | `1.2.1` | Apache-2.0 | development |
 | `@eslint/js` | `10.0.1` | MIT | development |
@@ -51,6 +52,7 @@ Packages inventoried: **234**
 | `@humanwhocodes/module-importer` | `1.0.1` | Apache-2.0 | development |
 | `@humanwhocodes/retry` | `0.4.3` | Apache-2.0 | development |
 | `@ioredis/commands` | `2.0.0` | MIT | runtime |
+| `@isaacs/nonrecursive-glob-match` | `1.1.0` | BlueOak-1.0.0 | development |
 | `@istanbuljs/schema` | `0.1.6` | MIT | development |
 | `@jridgewell/resolve-uri` | `3.1.2` | MIT | development |
 | `@jridgewell/sourcemap-codec` | `1.6.0` | MIT | development |
@@ -97,7 +99,7 @@ Packages inventoried: **234**
 | `cluster-key-slot` | `1.1.1` | Apache-2.0 | runtime |
 | `commander` | `2.20.3` | MIT | development |
 | `convert-source-map` | `2.0.0` | MIT | development |
-| `cross-spawn` | `7.0.6` | MIT | development |
+| `cross-spawn` | `7.1.2` | MIT | development |
 | `css-tree` | `3.2.1` | MIT | development |
 | `data-urls` | `8.0.0` | MIT | development |
 | `debug` | `4.4.3` | MIT | runtime |
@@ -115,10 +117,11 @@ Packages inventoried: **234**
 | `es-object-atoms` | `1.1.2` | MIT | development |
 | `escalade` | `3.2.0` | MIT | development |
 | `escape-string-regexp` | `4.0.0` | MIT | development |
-| `eslint` | `10.13.0` | MIT | development |
+| `eslint` | `10.16.0` | MIT | development |
 | `eslint-scope` | `9.1.2` | BSD-2-Clause | development |
 | `eslint-visitor-keys` | `3.4.3` | Apache-2.0 | development |
 | `eslint/node_modules/eslint-visitor-keys` | `5.0.1` | Apache-2.0 | development |
+| `eslint/node_modules/minimatch` | `11.0.10` | BlueOak-1.0.0 | development |
 | `espree` | `11.2.0` | BSD-2-Clause | development |
 | `espree/node_modules/eslint-visitor-keys` | `5.0.1` | Apache-2.0 | development |
 | `esquery` | `1.7.0` | BSD-3-Clause | development |
@@ -180,7 +183,7 @@ Packages inventoried: **234**
 | `minimatch` | `10.2.6` | BlueOak-1.0.0 | development |
 | `minipass` | `7.1.3` | BlueOak-1.0.0 | development |
 | `module-details-from-path` | `1.0.4` | MIT | runtime |
-| `moment` | `2.30.1` | MIT | development |
+| `moment` | `2.31.0` | MIT | development |
 | `moo` | `0.5.3` | BSD-3-Clause | development |
 | `ms` | `2.1.3` | MIT | runtime |
 | `natural-compare` | `1.4.0` | MIT | development |

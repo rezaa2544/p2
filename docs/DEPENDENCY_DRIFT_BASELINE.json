@@ -3,8 +3,8 @@
   "generated_at": "2026-09-11",
   "lockfile": "package-lock.json",
   "lockfile_version": 3,
-  "lockfile_sha256": "24d7ab0c907157e186e49109c3c001f52c61a89adbf4ad25cc66d9b780e79565",
-  "package_count": 234,
+  "lockfile_sha256": "b9a469461b11147aed3bc70eb8429808480a8a3c12db0a3e7d7edb8863108157",
+  "package_count": 237,
   "direct_dependencies": {
     "@eslint/js": {
       "declared": "^10.0.1",
@@ -48,7 +48,7 @@
     },
     "eslint": {
       "declared": "^10.13.0",
-      "resolved": "10.13.0"
+      "resolved": "10.16.0"
     },
     "globals": {
       "declared": "^17.13.0",
