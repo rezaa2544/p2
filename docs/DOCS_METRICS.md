@@ -9,7 +9,7 @@
 
 | سنجه | مقدار | منبع |
 |---|---:|---|
-| تعداد کل اسناد `docs/*.md` | **۵۰۴** سند ریشه (پیش از خود سند قفل `rc44`؛ با آن ۵۰۵) + ۱۱۹ سند پایدار در زیرپوشه‌ها (`RUNBOOK_CARDS/` + `user-guides/` + `pilot/` + `ARCHITECTURE/` + `GOVERNANCE/` + `audit/` + `control-plane/` + `design/` + `experience-store/` + `external-memory/` + `roadmaps/`) = جمع درخت پایدار ۶۲۴؛ تفکیک: سه زیرپوشهٔ پایه ۲۱ + بقیهٔ پایدار ۹۸ ⇒ درخت سه‌زیرپوشه‌ای ۵۲۶؛ سوابقِ روزانهٔ عملیاتی (`daily-audits/` + `daily-reports/`) خارج از شمارش — سیاست C6-02 | شمارش فایل |
+| تعداد کل اسناد `docs/*.md` | **۵۰۴** سند ریشه (پیش از خود سند قفل `rc44`؛ با آن ۵۰۵) + ۱۲۱ سند پایدار در زیرپوشه‌ها (`RUNBOOK_CARDS/` + `user-guides/` + `pilot/` + `ARCHITECTURE/` + `GOVERNANCE/` + `audit/` + `control-plane/` + `design/` + `experience-store/` + `external-memory/` + `reports/` + `roadmaps/`) = جمع درخت پایدار ۶۲۶؛ تفکیک: سه زیرپوشهٔ پایه ۲۱ + بقیهٔ پایدار ۱۰۰ ⇒ درخت سه‌زیرپوشه‌ای ۵۲۶؛ سوابقِ روزانهٔ عملیاتی (`daily-audits/` + `daily-reports/`) خارج از شمارش — سیاست C6-02 | شمارش فایل |
 | لینک‌های داخلی بررسی‌شده | **۴۶۳** (۰ شکسته) | `tools/docs-health.sh` |
 | لینک شکسته | **۰** | همان |
 | تعارض عددی بین اسناد | **۰** (۴۸ بررسی هماهنگ) | `tools/docs-consistency-check.sh` |

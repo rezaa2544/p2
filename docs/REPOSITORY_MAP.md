@@ -27,7 +27,15 @@
 | `skills/` | مهارت‌های verification پروژه | اجرای مأموریت‌های مهندسی |
 | `.agent/`, `.claude/` | integration/skill configuration برای agentها | فقط هنگام تغییر integration همان ابزار |
 | `.github/` | GitHub workflows/templates/config | CI و collaboration |
-| `docs/` | مستندات canonical و historical evidence | قبل/بعد از هر تغییر مهم |
+| `reza/` | محتوای فارسیِ قدیمیِ معرفی/راهنما (legacy — به skillها ارجاع دارد) | فقط برای باستان‌شناسی؛ ویرایش نکنید |
+| `artifacts/` | آرتیفکت‌های ثبت‌شده (m15-01-e4) | پیگیریِ E4 |
+| `docs/` | مستندات canonical و historical evidence — نمایهٔ کامل: `docs/README.md` و `docs/DOCS_INDEX.md` | قبل/بعد از هر تغییر مهم |
+
+## 0.5. docs در یک نگاه
+`docs/README.md` (خانهٔ مستندات + جدولِ زیرپوشه‌ها) · `docs/DOCS_INDEX.md` (نمایهٔ مرکزیِ
+همهٔ سندها) · `docs/verification/` (شواهدِ SHA-bound + registry؛ جابه‌جایی ممنوع) ·
+`docs/DR_RUNBOOK.md` + `docs/RUNBOOK_CARDS/` (عملیات) · `scripts/acceptance-drills/`
+(kitِ drillهای پذیرشِ GO-LIVE).
 
 ## 1. مسیر تغییر بر اساس موضوع
 

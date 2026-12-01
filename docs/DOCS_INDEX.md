@@ -1,6 +1,7 @@
-> ## CURRENT DOCUMENTATION CONTROL — 2026-09-30
-> **Current main:** 7c147d3e58687059b248417d348f63cdbf0155d5
+> ## CURRENT DOCUMENTATION CONTROL — 2026-11-30
+> **Current main:** 6c5482fae2a4c6646d4420e234a30a4aff7a94fe (origin/main — Node.js CI SUCCESS + Truth Gate 44/44 + STRICT VERIFIED 32/32)
 > **Canonical current-state entry points:** `docs/CURRENT_PROJECT_INTELLIGENCE.md` → `docs/CURRENT_WORK_EXECUTION_PLAN.md` → `docs/PREQUISITES.md`
+> **GO-LIVE (فعلی):** `docs/OWNER_DECISIONS_GO_LIVE_2026-11-30.md` (بستهٔ امضای مالک) → `docs/VALID_CAMPAIGN_SCENARIOS_2026-11-30.md` → `docs/RELEASE_GATE_AISHIPPING_2026-11-30.md` · drillها: `scripts/acceptance-drills/`
 > **Canonical historical/engineering roadmap:** `docs/ROADMAP.md` and `docs/ROADMAP_MASTER_EXECUTION_SCHEDULE.md`
 > **Operational roles:** Atria = executor/remediator; Hermes = independent verifier; 11 Arena + 5 ChatGPT views = targeted discovery/validation network.
 > **Rule:** historical reports remain evidence records; they do not override current HEAD. Routine status changes must update these canonical documents instead of creating new report files.
@@ -618,3 +619,9 @@ The repository is the durable project memory. During every material analysis or 
 - `docs/README.md`, `docs/experience-store/README.md`, and `docs/external-memory/SUPERVISING_ENGINEER.md` now provide direct references to their report/architecture documents.
 - The canonical handoff path is `docs/HANDOFF.md`; the stale `../HANDOFF.md` reference was corrected.
 - `docs/MIGRATION_GUIDE.md` and `docs/RELEASE_NOTES.md` now distinguish the 26 file-backed migrations (001–026) from historical environment/application claims; status totals were reconciled to the canonical catalog (530 active / 45 frozen / 3 live / 20 archived); the consistency check no longer reads 2.5 million as 5 million.
+
+## 2026-11-30 — Documentation housekeeping (findability pass)
+- `docs/README.md` — refresh: جدولِ زیرپوشه‌های docs بر اساس دسته + وضعیتِ GO-LIVE + قواعدِ گره‌خوردگی (freeze/refs).
+- `docs/REPOSITORY_MAP.md` — افزودنِ ردیف‌های جاافتاده (`reza/` legacy، `artifacts/`، `scripts/acceptance-drills/`) و بخشِ «docs در یک نگاه».
+- این سربرگ به HEAD `6c5482fa…` به‌روز شد + نقطه‌ورودهای GO-LIVE ثبت شدند.
+- جابه‌جاییِ دو سندِ صفر-ارجاع (با رعایت قاعدهٔ ریشهٔ docs): `FINAL_DEFECT_LIST_FA.md` → `docs/reports/` · `PAYESH-POST-FT-METRIC-01-ROADMAP-STATUS.md` → `docs/roadmaps/` — ردیف‌هایشان همین‌جاست؛ بقیهٔ ~۵۰۰ سندِ تخت به دلیلِ ارجاعِ زنده/ freeze دست‌نخورده ماندند (ممیزیِ سرشماری: هر ۵۰۱ سند حداقل یک ارجاعِ زنده دارد).
