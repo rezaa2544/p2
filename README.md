@@ -7,7 +7,7 @@
 ## وضعیت فعلی (2026-12-01 · HEAD `95aecad5`)
 
 - **Node.js CI: SUCCESS** — باتریِ کاملِ کانونی سبز (654 سوئیت، skip=3) + Production Truth Gate **44/44** · STRICT GATE **VERIFIED 32/32**.
-- Security Program (SAST/SCA/SBOM/DAST/Secret) سبز؛ SBOM/بایلینِ drift پس از فیکسِ cross-spawn 7.0.7 (GHSA-ghv9-86vm-4v8m) بازتولید شده.
+- Security Program (SAST/SCA/SBOM/DAST/Secret) سبز؛ **موجِ امنیتی ۲۰۲۶-۱۲-۰۲:** ۴۴ هشدار CodeQL triage شد (۵ فیکسِ واقعی + ۳۹ دیسمیسِ مستند) · ۳ هشدار Dependabot با bump وابستگی صفر شد (ws 8.23.1/ioredis 6.1.1/glob 14.0.7/minimatch 11.0.10) · ۱ secret-scanning resolved (پاک‌شده در 271e9e83) · npm audit: 0 vulnerabilities.
 - **GO-LIVE:** همهٔ کارِ اجراییِ سمتِ مخزن بسته است؛ بستهٔ امضای مالک در [OWNER_DECISIONS_GO_LIVE_2026-11-30.md](docs/OWNER_DECISIONS_GO_LIVE_2026-11-30.md) منتظرِ تیک است (نسخهٔ پیشنهادی v1.1.0، چهار امضا، تعریفِ پایلوت)؛ drillهای پذیرش در `scripts/acceptance-drills/` آماده و SIM-اجرا شده.
 - قرمزهای باقی‌ماندهٔ CI فقط لِین‌های ثالثِ owner-blocked است: APIsec · Fortify · Jscrambler · M15-01 E3 (نیازمند لایسنس/secret/میزبان).
 - جزئیات کامل: [وضعیت پروژه](docs/CURRENT_PROJECT_INTELLIGENCE.md) · [برنامهٔ اجرا](docs/CURRENT_WORK_EXECUTION_PLAN.md).

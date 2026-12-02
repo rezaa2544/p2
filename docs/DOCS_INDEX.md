@@ -1,5 +1,6 @@
-> ## CURRENT DOCUMENTATION CONTROL — 2026-12-01
-> **Current main:** 95aecad55113177cfa53d5fb23516f0d544e712b (origin/main — Node.js CI SUCCESS + Truth Gate 44/44 + STRICT VERIFIED 32/32 + Security Program green)
+> ## CURRENT DOCUMENTATION CONTROL — 2026-12-02
+> **Current main:** 9915fab671ef226d46fc561d439bc8dc1fdcc7b0 (origin/main — CI ALL-GREEN + Truth Gate 44/44 + STRICT VERIFIED 32/32 + Security Program green)
+> **Security sweep 2026-12-02:** CodeQL 44 هشدار → ۵ فیکسِ واقعی (auth stack-exposure، metrics ReDoS، double-unescape excel، CSPRNG، …) + ۳۹ triage-مستند؛ Dependabot ۳ هشدار → فیکسِ وابستگی (ws 8.23.1/ioredis 6.1.1/glob 14.0.7/minimatch 11.0.10)؛ secret-scanning ۱ → resolved؛ PR باز ۰ · issue باز ۰.
 > **Canonical current-state entry points:** `docs/CURRENT_PROJECT_INTELLIGENCE.md` → `docs/CURRENT_WORK_EXECUTION_PLAN.md` → `docs/PREQUISITES.md`
 > **GO-LIVE (فعلی):** `docs/OWNER_DECISIONS_GO_LIVE_2026-11-30.md` (بستهٔ امضای مالک) → `docs/VALID_CAMPAIGN_SCENARIOS_2026-11-30.md` → `docs/RELEASE_GATE_AISHIPPING_2026-11-30.md` · drillها: `scripts/acceptance-drills/`
 > **Canonical historical/engineering roadmap:** `docs/ROADMAP.md` and `docs/ROADMAP_MASTER_EXECUTION_SCHEDULE.md`

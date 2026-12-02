@@ -6,7 +6,13 @@
 **Branch:** `main`  
 **Documentation baseline before this synchronization:** `f74ec223874cd8bbd44dcfbf7365a98100ecb549`
 
-## 0. همگام‌سازیِ ۲۰۲۶-۱۲-۰۱ — CI تمام‌سبز، supply-chain تمیز، GO-LIVE آمادهٔ امضا (HEAD `95aecad5`)
+## 0. همگام‌سازیِ ۲۰۲۶-۱۲-۰۲ — موجِ امنیتیِ کامل: PR/issue/alert صفر (HEAD `9915fab6`)
+
+- **موجِ امنیتی:** هر ۴۴ هشدارِ CodeQL triage شد — ۵ فیکسِ واقعی روی کد (stack-exposure در gdpr/auth، polynomial-ReDoS در Bearerِ metrics، double-unescape در excel-import + rebuild، CSPRNG در a04، …) و ۳۹ دیسمیسِ مستند (تست‌ها/آرشیو reza/گزارش‌های ایستا/ابزارهای first-party) — تحلیلِ CodeQL روی HEAD = **0 هشدار**. ۳ هشدارِ Dependabot با ارتقای وابستگی صفر شد (ws ^8.23.1 · ioredis ^6.1.1 · overrideِ glob ^14.0.6/minimatch ^11.0.8 — GHSA-qxr8-q827-836c، GHSA-c859-jr93-m5j4، GHSA-g3hv-75wg-m249)؛ SBOM/لایسنس/بایلین (۲۳۴ پکیج) بازتولید شد؛ `npm audit` = 0 vulnerabilities. ۱ هشدارِ secret-scanning resolved (پاک‌شده در 271e9e83/S7-9b؛ مالک باید ابطالِ توکن را تأیید کند). **PR باز ۰ · issue باز ۰** (PRهای dependabot #518/#519 با کامیتِ مستقیم روی main اعمال و بسته شدند؛ issue #468 به بستهٔ مالک/Notion منتقل شد).
+- **CI:** Node.js CI سبز (باتری کامل + Truth Gate 44/44) روی 22.x/24.x — دو flakeِ یک‌بارهٔ TLS در این دوره (server4@22.x روی 95aecad5، server17 T4a@24.x روی 9915fab6) هر دو با rerun سبز و سبزِ محلیِ کامل تأیید flake شدند. قرمزهای باقی‌مانده فقط ۴ لِینِ ثالثِ owner-blocked.
+- **همگام‌سازیِ قبلی (۲۰۲۶-۱۲-۰۱):** CI تمام‌سبز، supply-chain تمیز، housekeeping مستندات، GO-LIVE آمادهٔ امضا — جزئیات در §0-1.
+
+## 0-1. همگام‌سازیِ ۲۰۲۶-۱۲-۰۱ — CI تمام‌سبز، supply-chain تمیز، GO-LIVE آمادهٔ امضا (HEAD `95aecad5`)
 
 - **Node.js CI: SUCCESS** — باتری کامل سبز (654 · skip=3) روی 22.x/24.x + Production Truth Gate **44/44** · STRICT GATE **VERIFIED 32/32**. قرمزهای باقی‌مانده فقط ۴ لِینِ ثالثِ owner-blocked: APIsec/Fortify/Jscrambler/E3.
 - **مسیرِ رسیدن به این حکم** (سلسله قرمزهای CI که هرکدام ریشه‌یابی و فیکس شد): ledger/CONCURRENTLY (25001) → سه‌فرمِ سیاستِ تراکنش → wave9 fail-closed → n21 پینِ INTEGER → G2 در truth-gate → `pgEverAttached` در db.js (و seam تستی) → docs-stats freeze → orphan دو سندِ منتقل‌شده → **SCA: cross-spawn critical (GHSA-ghv9-86vm-4v8m)** فیکسِ غیرشکننده + بازتولید SBOM/لایسنس/بایلین drift (237 پکیج) — شواهد در `docs/verification/evidence/m15-01-ci-green-2026-11-29.log` (§۱۰–۱۲).
@@ -14,7 +20,7 @@
 - **GO-LIVE:** بستهٔ امضای مالک [OWNER_DECISIONS_GO_LIVE_2026-11-30.md](OWNER_DECISIONS_GO_LIVE_2026-11-30.md) (نسخهٔ پیشنهادی v1.1.0 + چهار امضا + پایلوت) منتظرِ تیک؛ سناریوهای کمپین VALID مکتوب؛ drillهای پذیرش (`scripts/acceptance-drills/`) شش‌گانه روی PG 17.12 واقعی SIM-PASS. ماندهٔ مطلق: E4 staging (زیرساخت مالک) + امضاها + اجرای همان drillها/کمپین روی سخت‌افزار واقعی → M15-25 CERTIFIED.
 - **همگام‌سازی قبلی (۲۰۲۶-۱۱-۱۴):** صف ۴۶-ردیفی Notion = 28 DONE · 18 BLOCKED-OWNER · صفر PARTIAL/QUEUED — تاریخچه در §0-1.
 
-## 0-1. همگام‌سازیِ ۲۰۲۶-۱۱-۱۴ — بسته‌شدنِ صفِ Notion (مواردِ قابلِ اجرا)
+## 0-2. همگام‌سازیِ ۲۰۲۶-۱۱-۱۴ — بسته‌شدنِ صفِ Notion (مواردِ قابلِ اجرا)
 
 - **صفِ کاریِ Notion (۴۶ ردیف): ۲۸ DONE · ۱۸ BLOCKED-OWNER · صفر PARTIAL/QUEUED** — هر ردیفِ مالکی با اقدامِ دقیقِ لازم در جزئیاتِ خودش مستند است.
 - **M15-04 (ردیف ۲۴)**: لایهٔ ABAC به دروازهٔ عملیاتِ sync سیم شد (deny-first، ردِ عملیات‌محورِ abac_denied با audit، حلِ پایهٔ کلاس از store) + اصلاحِ قواعدِ مردهٔ سیاست + سوئیتِ ۱۵/۱۵ با اثباتِ منفیِ سیم‌کشی — evidence `f8913d45`.
