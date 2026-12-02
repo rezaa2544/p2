@@ -573,7 +573,8 @@ let rLi, rLp;
     try {
       await gdpr.eraseUserSessions(uid, s.jti, SESSION_TTL_S);
     } catch (revErr) {
-      revocationFailed = revErr.code || String(revErr.message || revErr);
+      /* only code/message reach the response — never String(err) (stack-trace exposure) */
+      revocationFailed = (revErr && (revErr.code || revErr.message)) ? String(revErr.code || revErr.message) : 'unknown_error';
       try { audit('gdpr_revocation_degraded', { user_id: uid, code: revocationFailed, summary: 'erasure persisted; session revocation unavailable' }); } catch (_) {/* swallowed: intentional — _ unused */}
     }
     if(ctx.markDirty) ctx.markDirty();

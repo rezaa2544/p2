@@ -3,8 +3,8 @@
   "generated_at": "2026-09-11",
   "lockfile": "package-lock.json",
   "lockfile_version": 3,
-  "lockfile_sha256": "b9a469461b11147aed3bc70eb8429808480a8a3c12db0a3e7d7edb8863108157",
-  "package_count": 237,
+  "lockfile_sha256": "ac89308ffd4c50b01fc955d867f831aa97c804999a507f8c4f512ca2ac1af258",
+  "package_count": 234,
   "direct_dependencies": {
     "@eslint/js": {
       "declared": "^10.0.1",
@@ -55,8 +55,8 @@
       "resolved": "17.13.0"
     },
     "ioredis": {
-      "declared": "^6.0.0",
-      "resolved": "6.0.0"
+      "declared": "^6.1.1",
+      "resolved": "6.1.1"
     },
     "jsdom": {
       "declared": "^30.1.3",
@@ -71,8 +71,8 @@
       "resolved": "3.0.14"
     },
     "ws": {
-      "declared": "^8.23.0",
-      "resolved": "8.23.0"
+      "declared": "^8.23.1",
+      "resolved": "8.23.1"
     }
   }
 }

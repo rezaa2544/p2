@@ -792,8 +792,8 @@ function scrapeGate(req) {
   const isProd = env.PAYESH_ENV === 'production' || env.NODE_ENV === 'production';
   if (token) {
     const h = (req && req.headers && req.headers.authorization) || '';
-    const m = /^Bearer\s+(.+)$/.exec(h);
-    const provided = m ? m[1] : '';
+    /* linear parse — no regex backtracking (js/polynomial-redos): scheme is case-insensitive */
+    const provided = h.length > 7 && h.slice(0, 7).toLowerCase() === 'bearer ' ? h.slice(7).trim() : '';
     const a = Buffer.from(String(token), 'utf8');
     const b = Buffer.from(String(provided), 'utf8');
     const ok = a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b);

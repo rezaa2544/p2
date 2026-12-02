@@ -2,18 +2,18 @@
 
 > Generated from `package-lock.json` by `node tools/supply-chain-audit.js --write`. Do not hand-edit.
 
-Lockfile SHA256: `b9a469461b11147aed3bc70eb8429808480a8a3c12db0a3e7d7edb8863108157`  
+Lockfile SHA256: `ac89308ffd4c50b01fc955d867f831aa97c804999a507f8c4f512ca2ac1af258`  
 Inventory date: 2026-09-11  
-Packages inventoried: **237**
+Packages inventoried: **234**
 
 ## License distribution
 
 | License | Packages |
 |---|---:|
-| Apache-2.0 | 33 |
+| Apache-2.0 | 32 |
 | BSD-2-Clause | 8 |
 | BSD-3-Clause | 7 |
-| BlueOak-1.0.0 | 8 |
+| BlueOak-1.0.0 | 6 |
 | CC0-1.0 | 2 |
 | ISC | 20 |
 | MIT | 156 |
@@ -39,7 +39,6 @@ Packages inventoried: **237**
 | `@eslint-community/eslint-utils` | `4.10.1` | MIT | development |
 | `@eslint-community/regexpp` | `4.12.2` | MIT | development |
 | `@eslint/config-array` | `0.23.7` | Apache-2.0 | development |
-| `@eslint/config-array/node_modules/minimatch` | `11.0.10` | BlueOak-1.0.0 | development |
 | `@eslint/config-helpers` | `0.7.0` | Apache-2.0 | development |
 | `@eslint/core` | `1.2.1` | Apache-2.0 | development |
 | `@eslint/js` | `10.0.1` | MIT | development |
@@ -51,7 +50,7 @@ Packages inventoried: **237**
 | `@humanfs/types` | `0.15.0` | Apache-2.0 | development |
 | `@humanwhocodes/module-importer` | `1.0.1` | Apache-2.0 | development |
 | `@humanwhocodes/retry` | `0.4.3` | Apache-2.0 | development |
-| `@ioredis/commands` | `2.0.0` | MIT | runtime |
+| `@ioredis/commands` | `2.4.0` | MIT | runtime |
 | `@isaacs/nonrecursive-glob-match` | `1.1.0` | BlueOak-1.0.0 | development |
 | `@istanbuljs/schema` | `0.1.6` | MIT | development |
 | `@jridgewell/resolve-uri` | `3.1.2` | MIT | development |
@@ -96,7 +95,6 @@ Packages inventoried: **237**
 | `cjs-module-lexer` | `2.3.0` | MIT | runtime |
 | `cliui` | `9.0.1` | ISC | development |
 | `cliui/node_modules/string-width` | `7.2.0` | MIT | development |
-| `cluster-key-slot` | `1.1.1` | Apache-2.0 | runtime |
 | `commander` | `2.20.3` | MIT | development |
 | `convert-source-map` | `2.0.0` | MIT | development |
 | `cross-spawn` | `7.1.2` | MIT | development |
@@ -121,7 +119,6 @@ Packages inventoried: **237**
 | `eslint-scope` | `9.1.2` | BSD-2-Clause | development |
 | `eslint-visitor-keys` | `3.4.3` | Apache-2.0 | development |
 | `eslint/node_modules/eslint-visitor-keys` | `5.0.1` | Apache-2.0 | development |
-| `eslint/node_modules/minimatch` | `11.0.10` | BlueOak-1.0.0 | development |
 | `espree` | `11.2.0` | BSD-2-Clause | development |
 | `espree/node_modules/eslint-visitor-keys` | `5.0.1` | Apache-2.0 | development |
 | `esquery` | `1.7.0` | BSD-3-Clause | development |
@@ -143,7 +140,7 @@ Packages inventoried: **237**
 | `get-east-asian-width` | `1.7.0` | MIT | development |
 | `get-intrinsic` | `1.3.0` | MIT | development |
 | `get-proto` | `1.0.1` | MIT | development |
-| `glob` | `13.0.7` | BlueOak-1.0.0 | development |
+| `glob` | `14.0.7` | BlueOak-1.0.0 | development |
 | `glob-parent` | `6.0.2` | ISC | development |
 | `globals` | `17.13.0` | MIT | development |
 | `gopd` | `1.2.0` | MIT | development |
@@ -159,7 +156,7 @@ Packages inventoried: **237**
 | `immutable` | `4.3.9` | MIT | development |
 | `import-in-the-middle` | `3.5.2` | Apache-2.0 | runtime |
 | `imurmurhash` | `0.1.4` | MIT | development |
-| `ioredis` | `6.0.0` | MIT | runtime |
+| `ioredis` | `6.1.1` | MIT | runtime |
 | `is-extglob` | `2.1.1` | MIT | development |
 | `is-glob` | `4.0.3` | MIT | development |
 | `is-potential-custom-element-name` | `1.0.1` | MIT | development |
@@ -180,7 +177,7 @@ Packages inventoried: **237**
 | `make-dir` | `4.0.0` | MIT | development |
 | `math-intrinsics` | `1.1.0` | MIT | development |
 | `mdn-data` | `2.27.1` | CC0-1.0 | development |
-| `minimatch` | `10.2.6` | BlueOak-1.0.0 | development |
+| `minimatch` | `11.0.10` | BlueOak-1.0.0 | development |
 | `minipass` | `7.1.3` | BlueOak-1.0.0 | development |
 | `module-details-from-path` | `1.0.4` | MIT | runtime |
 | `moment` | `2.31.0` | MIT | development |
@@ -196,7 +193,7 @@ Packages inventoried: **237**
 | `parse5` | `8.0.1` | MIT | development |
 | `path-exists` | `4.0.0` | MIT | development |
 | `path-key` | `3.1.1` | MIT | development |
-| `path-scurry` | `2.0.2` | BlueOak-1.0.0 | development |
+| `path-scurry` | `3.0.3` | BlueOak-1.0.0 | development |
 | `pg` | `8.23.1` | MIT | runtime |
 | `pg-cloudflare` | `1.4.1` | MIT | runtime |
 | `pg-connection-string` | `2.14.1` | MIT | runtime |
@@ -251,7 +248,7 @@ Packages inventoried: **237**
 | `word-wrap` | `1.2.5` | MIT | development |
 | `wrap-ansi` | `9.0.2` | MIT | development |
 | `wrap-ansi/node_modules/string-width` | `7.2.0` | MIT | development |
-| `ws` | `8.23.0` | MIT | runtime |
+| `ws` | `8.23.1` | MIT | runtime |
 | `xml-name-validator` | `5.0.0` | Apache-2.0 | development |
 | `xmlchars` | `2.2.0` | MIT | development |
 | `xtend` | `4.0.2` | MIT | runtime |

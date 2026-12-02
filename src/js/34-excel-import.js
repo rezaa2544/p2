@@ -229,8 +229,10 @@ async function parseXLSX(file){
     return new TextDecoder().decode(new Uint8Array(await new Response(stream).arrayBuffer()));
   };
   var unent = function(x){
-    return String(x).replace(/&amp;/g,'&').replace(/&lt;/g,'<')
-      .replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+    /* entity decode: &amp; MUST come last — decoding it first would
+       double-unescape literal text like "&lt;" in cell content */
+    return String(x).replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+      .replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
   };
   var sharedXml = await inflate(files['xl/sharedStrings.xml']);
   var shared = (sharedXml.match(/<si>[\s\S]*?<\/si>/g) || []).map(function(si){

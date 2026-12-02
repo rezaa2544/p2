@@ -6,6 +6,7 @@
  */
 'use strict';
 const http = require('http');
+const crypto = require('crypto');
 const URLC = require('url');
 const [base, cookie, nS, pS, coll] = process.argv.slice(2);
 const N = Number(nS || 100);
@@ -36,7 +37,7 @@ function post(op) {
     while (idx < N) {
       const my = idx++;
       const op = {
-        uid: `a04-${process.pid}-${my}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+        uid: `a04-${process.pid}-${my}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`,
         t: 'ins', c: C, by: 1,
         data: { school_id: 1, name: 'a04-' + my, purpose: 'A04' },
       };
