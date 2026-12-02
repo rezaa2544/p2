@@ -1,3 +1,22 @@
+# HANDOFF — تحویلِ جاری (۲۰۲۶-۱۲-۰۱ · HEAD `95aecad5`)
+
+> این بلوک، تحویلِ فعلی است؛ بلوک‌های تاریخ‌دارِ پایین، تحویل‌های پیشین‌اند و شواهدِ نقطه‌درزمانی می‌مانند.
+
+## وضعیتِ تحویل‌شده
+
+- **مخزن:** origin/main = `95aecad5` · درخت تمیز · STRICT GATE VERIFIED 32/32 · Node.js CI SUCCESS (باتری کامل + Truth Gate 44/44) · Security Program سبز (SBOM/بایلین بازتولیدشده پس از فیکس cross-spawn critical).
+- **کد:** کارِ اجراییِ سمتِ مخزن بسته است — همهٔ M15های قابل‌اجرا DONE، صف Notion 28 DONE / 18 BLOCKED-OWNER، صفر PARTIAL/QUEUED.
+- **مستندات:** خانهٔ docs = `docs/README.md` (جدول دسته‌ها) · نمایه = `docs/DOCS_INDEX.md` · نقشه = `docs/REPOSITORY_MAP.md` · راهنمای توسعه/تست به HEAD تازه همگام شدند.
+- **GO-LIVE:** بستهٔ امضای مالک `docs/OWNER_DECISIONS_GO_LIVE_2026-11-30.md` (نسخهٔ پیشنهادی v1.1.0، چهار امضا، تعریف پایلوت، D1/D2) — منتظرِ تیکِ مالک؛ سناریوهای VALID در `docs/VALID_CAMPAIGN_SCENARIOS_2026-11-30.md`؛ drillهای پذیرش در `scripts/acceptance-drills/` (SIM-PASS روی PG 17.12).
+
+## چیزی که برای ادامه لازم است (به‌ترتیب)
+
+1. مالک: چهار تیکِ بستهٔ تصمیم (نسخه/امضاها/پایلوت/D1-D2) + secrets وندورها (Fortify/APIsec/Jscrambler) + مجوز App Issues:write.
+2. مالک/زیرساخت: تأمینِ E4 staging (۷ گامِ RC-027-E4 سپس با `scripts/acceptance-drills/` اجرای واقعی) + سرویس هشدار واقعی.
+3. اجرا: refresh گیت‌ها روی HEADِ لحظهٔ امضا (قانون Current HEAD) → امضای M15-01 با reviewer مستقل → کمپین VALID → M15-25 CERTIFIED.
+
+## تحویلِ پیشین (تاریخچه)
+
 # M15-01 current-head revalidation — مستندات و شواهد محلی — ۲۰۲۶-۱۰-۱۹
 
 **Mission:** اجرای ترتیبِ صریحِ مالک، M15-01 سپس M15-02 · **HEAD مبنا:** `8f6e7d5f0a823a70a58f85f7803a4d956db350ab` · **شاخه:** `arena/c33a022c-p2`.

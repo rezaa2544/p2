@@ -1,4 +1,11 @@
-> ## CURRENT SYNCHRONIZATION — 2026-11-14
+> ## CURRENT SYNCHRONIZATION — 2026-12-01
+> This plan remains the canonical execution-order document. The original baseline SHA below is intentionally preserved as the planning baseline.
+> Latest synchronized project-intelligence document: `docs/CURRENT_PROJECT_INTELLIGENCE.md` (§۰ — همگام‌سازیِ ۲۰۲۶-۱۲-۰۱).
+> **HEAD `95aecad5` — Node.js CI SUCCESS (battery + Truth Gate 44/44) · STRICT VERIFIED 32/32 · Security Program green (cross-spawn critical fixed, SBOM/baseline regenerated).**
+> Executable repo-side work remains CLOSED; the live queue is the owner GO-LIVE packet (`docs/OWNER_DECISIONS_GO_LIVE_2026-11-30.md`: version v1.1.0 proposal, 4 signatures, pilot definition, D1/D2) + E4 staging on owner infra (drills kit ready in `scripts/acceptance-drills/`, VALID scenarios documented).
+> Docs housekeeping 2026-11-30/12-01: 501-doc reference census (flat+indexed layout kept), `docs/README.md` category table, guides re-synced to HEAD, two zero-ref reports moved to docs/reports & docs/roadmaps.
+>
+> ## PREVIOUS SYNCHRONIZATION — 2026-11-14
 > This plan remains the canonical execution-order document. The original baseline SHA below is intentionally preserved as the planning baseline.
 > Latest synchronized project-intelligence document: `docs/CURRENT_PROJECT_INTELLIGENCE.md` (§۰ — همگام‌سازیِ ۲۰۲۶-۱۱-۱۴).
 > **Notion work-queue final state: 28 DONE · 18 BLOCKED-OWNER · 0 PARTIAL/QUEUED** — the repo-side executable work is closed with SHA-bound evidence: M15-04 ABAC wiring (`f8913d45`)، A-36 coverage re-verify + cover:core fix (`f8cf0a9a`)، M15-09 field-crypto store wiring + backfill (`b224798e`)؛ HEAD `7cd6b600`، strict gate VERIFIED 32/32.

@@ -71,3 +71,50 @@ migration جدید، مسیر rollback، اثر روی queryها و evidence run
 - refactor نامرتبط در کنار bugfix
 - مخلوط کردن historical evidence با current truth
 - معرفی E3 به‌عنوان E4
+
+## محیط کامل اجرا (سوئیت‌های زنده)
+
+باتریِ کامل علاوه بر JSON/in-memory store، مسیرهای PostgreSQL/Redis زنده را هم می‌سنجد:
+
+```bash
+npm ci
+# PostgreSQL 17 + Redis:
+DATABASE_URL=postgres://postgres@127.0.0.1:5432/payesh REDIS_URL=redis://127.0.0.1:6379 npm test
+```
+
+- نمونهٔ دمو: `node server/seed.js` سپس `npm start` (`PAYESH_DEMO_CODE=1` فقط dev — اکوی کد OTP؛ در production ممنوع).
+- سوئیت‌های live-PG مستقل: `tests/wave10-pg-live.js`، `tests/wave23-reports-pg.js`، `tests/p11-phone-auth-live.js` (نیازمند `PG_LIVE_BIN`/psql برای مهاجرت‌های CONCURRENTLY).
+- هیچ secret واقعی در env/repo — `.env.example` مرجع است.
+
+## npm scripts (واقعیِ package.json)
+
+| script | کار |
+|---|---|
+| `npm test` | باتری کانونی: `tests/run.js` + `tests/api/runner.js` + `tests/smoke.js` |
+| `npm run test:all` / `test:smoke` | باتری کامل با live / فقط smoke |
+| `npm run dev` | سرور توسعه (`scripts/dev-server.js`) |
+| `npm start` | `node server/index.js` |
+| `npm run build` / `build:check` | ساخت client (artifact تک‌فایلی) و صحت‌سنجی |
+| `npm run truth-gate` | Production Truth Gate (44 بررسی) |
+| `npm run strict-verification` | گیت سخت‌گیرانهٔ registry (32 آیتم، VERIFIED لازم) |
+| `npm run cover:core` | coverage هستهٔ امنیتی |
+| `npm run lint` / `lint:fix` | ESLint |
+| `npm run build:android` | مسیر Android |
+
+## گیت‌های docs (بخشی از چرخهٔ هر تغییر مستندات)
+
+```bash
+node tools/docs-stats-sync.js --freeze     # بعد از هر افزودن/ویرایش سند — الزامی
+node tools/docs-refs-check.js              # ارجاع کهنهٔ تازه = قرمز
+bash tools/docs-consistency-check.sh       # سازگاری سندهای کانونیک
+node tests/docs-metadata.js                # یتیم/قطب/نمایهٔ جستجو — سند یتیم ممنوع
+node tests/documentation-map-coverage.js   # ادعاهای DOCUMENTATION_MAP با دیسک
+```
+
+## تغییر وابستگی‌ها (supply-chain)
+
+بعد از هر تغییرِ `package.json`/lockfile: `node tools/supply-chain-audit.js --write` (بازتولید SPDX SBOM، فهرست لایسنس‌ها و بایلین drift در docs/) — وگرنه SC-01/SC-05 قرمز می‌شود. `npm audit` با level بالا گیت است (SCA).
+
+## drillهای پذیرش GO-LIVE
+
+`scripts/acceptance-drills/` — شش drill نگاشت‌شده به `docs/RELEASE_GATE_CHECKLIST.md` (restore/pitr/migration-ddl/soak/spike/rollback)؛ روی staging همان دستورها اجرا می‌شود.

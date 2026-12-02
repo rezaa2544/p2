@@ -1,12 +1,20 @@
 # PAYESH — هوش پروژه / Project Intelligence Snapshot
 
 **Status:** CANONICAL / ACTIVE  
-**Date:** 2026-09-24  
+**Date:** 2026-12-01  
 **Repository:** `rezaa2544/p2`  
 **Branch:** `main`  
 **Documentation baseline before this synchronization:** `f74ec223874cd8bbd44dcfbf7365a98100ecb549`
 
-## 0. همگام‌سازیِ ۲۰۲۶-۱۱-۱۴ — بسته‌شدنِ صفِ Notion (مواردِ قابلِ اجرا)
+## 0. همگام‌سازیِ ۲۰۲۶-۱۲-۰۱ — CI تمام‌سبز، supply-chain تمیز، GO-LIVE آمادهٔ امضا (HEAD `95aecad5`)
+
+- **Node.js CI: SUCCESS** — باتری کامل سبز (654 · skip=3) روی 22.x/24.x + Production Truth Gate **44/44** · STRICT GATE **VERIFIED 32/32**. قرمزهای باقی‌مانده فقط ۴ لِینِ ثالثِ owner-blocked: APIsec/Fortify/Jscrambler/E3.
+- **مسیرِ رسیدن به این حکم** (سلسله قرمزهای CI که هرکدام ریشه‌یابی و فیکس شد): ledger/CONCURRENTLY (25001) → سه‌فرمِ سیاستِ تراکنش → wave9 fail-closed → n21 پینِ INTEGER → G2 در truth-gate → `pgEverAttached` در db.js (و seam تستی) → docs-stats freeze → orphan دو سندِ منتقل‌شده → **SCA: cross-spawn critical (GHSA-ghv9-86vm-4v8m)** فیکسِ غیرشکننده + بازتولید SBOM/لایسنس/بایلین drift (237 پکیج) — شواهد در `docs/verification/evidence/m15-01-ci-green-2026-11-29.log` (§۱۰–۱۲).
+- **housekeeping مستندات:** سرشماریِ ۵۰۱ سندِ تختِ docs (همگی ارجاعِ زنده دارند — چیدمان تخت+نمایه حفظ شد)؛ `docs/README.md` جدولِ دسته‌ها؛ REPOSITORY_MAP تکمیل؛ دو گزارشِ صفر-ارجاع به `docs/reports/` و `docs/roadmaps/` رفتند؛ `DOCS_INDEX`/`DEVELOPMENT_GUIDE`/`TESTING_GUIDE`/این سند/HANDOFF/EXECUTIVE_BRIEFING به HEAD تازه همگام شدند.
+- **GO-LIVE:** بستهٔ امضای مالک [OWNER_DECISIONS_GO_LIVE_2026-11-30.md](OWNER_DECISIONS_GO_LIVE_2026-11-30.md) (نسخهٔ پیشنهادی v1.1.0 + چهار امضا + پایلوت) منتظرِ تیک؛ سناریوهای کمپین VALID مکتوب؛ drillهای پذیرش (`scripts/acceptance-drills/`) شش‌گانه روی PG 17.12 واقعی SIM-PASS. ماندهٔ مطلق: E4 staging (زیرساخت مالک) + امضاها + اجرای همان drillها/کمپین روی سخت‌افزار واقعی → M15-25 CERTIFIED.
+- **همگام‌سازی قبلی (۲۰۲۶-۱۱-۱۴):** صف ۴۶-ردیفی Notion = 28 DONE · 18 BLOCKED-OWNER · صفر PARTIAL/QUEUED — تاریخچه در §0-1.
+
+## 0-1. همگام‌سازیِ ۲۰۲۶-۱۱-۱۴ — بسته‌شدنِ صفِ Notion (مواردِ قابلِ اجرا)
 
 - **صفِ کاریِ Notion (۴۶ ردیف): ۲۸ DONE · ۱۸ BLOCKED-OWNER · صفر PARTIAL/QUEUED** — هر ردیفِ مالکی با اقدامِ دقیقِ لازم در جزئیاتِ خودش مستند است.
 - **M15-04 (ردیف ۲۴)**: لایهٔ ABAC به دروازهٔ عملیاتِ sync سیم شد (deny-first، ردِ عملیات‌محورِ abac_denied با audit، حلِ پایهٔ کلاس از store) + اصلاحِ قواعدِ مردهٔ سیاست + سوئیتِ ۱۵/۱۵ با اثباتِ منفیِ سیم‌کشی — evidence `f8913d45`.

@@ -4,6 +4,14 @@
 
 > شروع سریع: ابتدا این README، سپس [مستندات پروژه](docs/README.md) و [نقشه مخزن](docs/REPOSITORY_MAP.md) را بخوانید. وضعیت جاری فقط از Current HEAD و Ground Truth تعیین می‌شود.
 
+## وضعیت فعلی (2026-12-01 · HEAD `95aecad5`)
+
+- **Node.js CI: SUCCESS** — باتریِ کاملِ کانونی سبز (654 سوئیت، skip=3) + Production Truth Gate **44/44** · STRICT GATE **VERIFIED 32/32**.
+- Security Program (SAST/SCA/SBOM/DAST/Secret) سبز؛ SBOM/بایلینِ drift پس از فیکسِ cross-spawn 7.0.7 (GHSA-ghv9-86vm-4v8m) بازتولید شده.
+- **GO-LIVE:** همهٔ کارِ اجراییِ سمتِ مخزن بسته است؛ بستهٔ امضای مالک در [OWNER_DECISIONS_GO_LIVE_2026-11-30.md](docs/OWNER_DECISIONS_GO_LIVE_2026-11-30.md) منتظرِ تیک است (نسخهٔ پیشنهادی v1.1.0، چهار امضا، تعریفِ پایلوت)؛ drillهای پذیرش در `scripts/acceptance-drills/` آماده و SIM-اجرا شده.
+- قرمزهای باقی‌ماندهٔ CI فقط لِین‌های ثالثِ owner-blocked است: APIsec · Fortify · Jscrambler · M15-01 E3 (نیازمند لایسنس/secret/میزبان).
+- جزئیات کامل: [وضعیت پروژه](docs/CURRENT_PROJECT_INTELLIGENCE.md) · [برنامهٔ اجرا](docs/CURRENT_WORK_EXECUTION_PLAN.md).
+
 ## پروژه چیست؟
 
 - مدیریت مدارس، کاربران، نقش‌ها و مجوزها
@@ -89,7 +97,10 @@ npm start
 | قوانین | [Engineering Policy](docs/ENGINEERING_EXECUTION_AND_VERIFICATION_POLICY.md) |
 | نقشه راه | [ROADMAP](docs/ROADMAP.md) |
 | برنامه اجرایی | [Master Schedule](docs/ROADMAP_MASTER_EXECUTION_SCHEDULE.md) |
-| حقیقت جاری | [Current Ground Truth](docs/ROADMAP_CURRENT_GROUND_TRUTH_2026-09-21.md) |
+| وضعیت پروژه (زنده) | [Current Project Intelligence](docs/CURRENT_PROJECT_INTELLIGENCE.md) |
+| امضاهای GO-LIVE | [OWNER_DECISIONS_GO_LIVE_2026-11-30](docs/OWNER_DECISIONS_GO_LIVE_2026-11-30.md) |
+| شواهد و registry | [docs/verification/](docs/verification/) |
+| drillهای پذیرش | [scripts/acceptance-drills/](scripts/acceptance-drills/README.md) |
 | حاکمیت مستندات | [DOCUMENTATION_GOVERNANCE](docs/DOCUMENTATION_GOVERNANCE.md) |
 
 ## کیفیت

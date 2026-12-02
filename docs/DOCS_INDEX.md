@@ -1,5 +1,5 @@
-> ## CURRENT DOCUMENTATION CONTROL — 2026-11-30
-> **Current main:** 6c5482fae2a4c6646d4420e234a30a4aff7a94fe (origin/main — Node.js CI SUCCESS + Truth Gate 44/44 + STRICT VERIFIED 32/32)
+> ## CURRENT DOCUMENTATION CONTROL — 2026-12-01
+> **Current main:** 95aecad55113177cfa53d5fb23516f0d544e712b (origin/main — Node.js CI SUCCESS + Truth Gate 44/44 + STRICT VERIFIED 32/32 + Security Program green)
 > **Canonical current-state entry points:** `docs/CURRENT_PROJECT_INTELLIGENCE.md` → `docs/CURRENT_WORK_EXECUTION_PLAN.md` → `docs/PREQUISITES.md`
 > **GO-LIVE (فعلی):** `docs/OWNER_DECISIONS_GO_LIVE_2026-11-30.md` (بستهٔ امضای مالک) → `docs/VALID_CAMPAIGN_SCENARIOS_2026-11-30.md` → `docs/RELEASE_GATE_AISHIPPING_2026-11-30.md` · drillها: `scripts/acceptance-drills/`
 > **Canonical historical/engineering roadmap:** `docs/ROADMAP.md` and `docs/ROADMAP_MASTER_EXECUTION_SCHEDULE.md`
@@ -625,3 +625,7 @@ The repository is the durable project memory. During every material analysis or 
 - `docs/REPOSITORY_MAP.md` — افزودنِ ردیف‌های جاافتاده (`reza/` legacy، `artifacts/`، `scripts/acceptance-drills/`) و بخشِ «docs در یک نگاه».
 - این سربرگ به HEAD `6c5482fa…` به‌روز شد + نقطه‌ورودهای GO-LIVE ثبت شدند.
 - جابه‌جاییِ دو سندِ صفر-ارجاع (با رعایت قاعدهٔ ریشهٔ docs): [docs/reports/README.md](reports/README.md) → [FINAL_DEFECT_LIST_FA.md](reports/FINAL_DEFECT_LIST_FA.md) · [docs/roadmaps/README.md](roadmaps/README.md) → [PAYESH-POST-FT-METRIC-01-ROADMAP-STATUS.md](roadmaps/PAYESH-POST-FT-METRIC-01-ROADMAP-STATUS.md) — ردیف‌هایشان در READMEهای همین دو پوشه ثبت شد؛ بقیهٔ ~۵۰۰ سندِ تخت به دلیلِ ارجاعِ زنده/freeze دست‌نخورده ماندند (ممیزیِ سرشماری: هر ۵۰۱ سند حداقل یک ارجاعِ زنده دارد).
+
+## 2026-12-01 — Docs-to-repo re-sync (guides & living docs)
+- زنجیرهٔ راهنما به واقعیتِ HEAD `95aecad5` همگام شد: README ریشه (بلوکِ وضعیت + جدولِ سندها)، `DEVELOPMENT_GUIDE` (محیطِ زنده، جدولِ scripts، گیت‌های docs، چرخهٔ supply-chain، drillها)، `TESTING_GUIDE` (وضعیتِ باتری 692=659+33)، `CURRENT_PROJECT_INTELLIGENCE` (§۰ جدید ۲۰۲۶-۱۲-۰۱؛ §۰-۱ سابقه)، `HANDOFF` (تحویلِ جاری + تحویل‌های پیشین)، `EXECUTIVE_BRIEFING` ۱.۱.۰، `PROJECT_OVERVIEW`/`PREQUISITES` (کال‌اوت وضعیت)، `CURRENT_WORK_EXECUTION_PLAN` (CURRENT SYNCHRONIZATION جدید).
+- قاعده: بخش‌های تاریخی سندها شواهدِ نقطه‌درزمانی می‌مانند؛ بلوکِ «جاری» در سرِ هر سند به‌روز می‌شود.

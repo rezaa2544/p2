@@ -16,7 +16,7 @@
 | کل اسناد (لحظهٔ قفل `rc44`) | **۶۲۸** |
 | اسناد ریشهٔ `docs/*.md` (با خود نقشه و قفل) | ۵۰۵ |
 | اسناد زیرپوشه‌ها (`RUNBOOK_CARDS/` + `user-guides/` + `pilot/` + `ARCHITECTURE/` + `GOVERNANCE/` + `audit/` + `control-plane/` + `design/` + `experience-store/` + `external-memory/` + `reports/` + `roadmaps/`) | ۱۲۳ |
-| توکن در نمایهٔ جستجو (شامل اسناد روزانه) | ۴۱۶۴ |
+| توکن در نمایهٔ جستجو (شامل اسناد روزانه) | ۴۱۶۸ |
 
 **به تفکیک وضعیت:**
 
