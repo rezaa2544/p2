@@ -1930,6 +1930,14 @@ const onRequest = async (req, res) => {
       else res.end();
       return;
     }
+    /* بدنهٔ JSON نامعتبر = خطای کلاینت است، نه سرور — 400 (نه 500) تا نرخِ خطای
+       canary با درخواست‌های خرابِ کلاینت آلوده نشود و رفتار با RFC هم‌راستا بماند. */
+    if(err && err.message === 'bad_json'){
+      audit('bad_json', { path: p });
+      if(!res.headersSent) sendJson(res, 400, { ok: false, code: 'bad_json' });
+      else res.end();
+      return;
+    }
     audit('error', { path: p, msg: String(err.message || err).slice(0, 120) });
     if(!res.headersSent) sendJson(res, 500, { ok: false, code: 'server_error' });
     else res.end();
